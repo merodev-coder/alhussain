@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
-import { ShoppingCart, PackageSearch, Zap, Eye } from 'lucide-react'
+import { ShoppingCart, PackageSearch, Eye } from 'lucide-react'
 import { useCart } from '@/lib/cart-context'
 import type { Accessory } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -13,17 +13,9 @@ type Props = {
   className?: string
 }
 
-const STOCK_STYLES: Record<Accessory['stockStatus'], { label: string; dot: string; text: string }> = {
-  in_stock: { label: 'متوفر', dot: 'bg-emerald-500', text: 'text-emerald-700' },
-  limited: { label: 'كمية محدودة', dot: 'bg-amber-500', text: 'text-amber-700' },
-  out_of_stock: { label: 'غير متوفر', dot: 'bg-red-500', text: 'text-red-600' },
-}
-
 export default function AccessoryCard({ accessory, className }: Props) {
   const { addAccessory } = useCart()
   const [quickViewOpen, setQuickViewOpen] = useState(false)
-  const stock = STOCK_STYLES[accessory.stockStatus]
-  const isOutOfStock = accessory.stockStatus === 'out_of_stock'
 
   return (
     <div
@@ -58,17 +50,6 @@ export default function AccessoryCard({ accessory, className }: Props) {
           <Eye className="h-4 w-4" />
         </button>
 
-        {accessory.stockStatus === 'limited' && (
-          <span className="absolute bottom-2.5 start-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">
-            <Zap className="h-3 w-3" />
-            كمية محدودة
-          </span>
-        )}
-        {isOutOfStock && (
-          <span className="absolute bottom-2.5 start-2.5 z-10 rounded-full bg-inverse-canvas/85 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
-            غير متوفر حالياً
-          </span>
-        )}
       </div>
 
       {/* Content */}
@@ -93,16 +74,11 @@ export default function AccessoryCard({ accessory, className }: Props) {
               {accessory.price.toLocaleString('ar-EG')}
               <span className="ms-1 font-body text-xs font-medium text-ink-muted">ج.م</span>
             </span>
-            <span className={cn('flex items-center gap-1.5 font-body text-[11px] font-medium', stock.text)}>
-              <span className={cn('h-1.5 w-1.5 rounded-full', stock.dot)} />
-              {stock.label}
-            </span>
           </div>
 
           <button
             onClick={() => addAccessory(accessory)}
-            disabled={isOutOfStock}
-            className="flex shrink-0 items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2.5 font-sans text-xs font-bold text-white transition-transform active:scale-95 hover:bg-brand-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2.5 font-sans text-xs font-bold text-white transition-transform active:scale-95 hover:bg-brand-primary/90"
           >
             <ShoppingCart className="h-3.5 w-3.5" />
             أضف

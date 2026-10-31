@@ -1,6 +1,6 @@
 import mongoose, { Schema } from 'mongoose'
 
-// The 8 fixed homepage categories. `slug` matches Product.homeSection so the
+// The fixed homepage categories. `slug` matches Product.homeSection so the
 // tile links line up with real inventory. Categories are seeded once (see
 // routes/categories.ts) and only their `image` is expected to change day to
 // day, but the whole document remains editable from the dashboard.
@@ -13,6 +13,8 @@ export const CATEGORY_SLUGS = [
   'batteries',
   'chargers',
   'monitors',
+  'keyboards',
+  'cables',
 ] as const
 
 export interface CategoryDoc {

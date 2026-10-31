@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import {
   Plus,
@@ -11,9 +11,11 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  Search,
+  RotateCcw,
 } from 'lucide-react'
 import { useUploadThing } from '@/lib/uploadthing'
-import type { Accessory, AccessoryHomeSection, StockStatus } from '@/lib/types'
+import type { Accessory, AccessoryHomeSection } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import api from '@/lib/api'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -27,8 +29,6 @@ type AccessoryForm = {
   category: string
   homeSection: NonNullHomeSection | ''
   photos: string[]
-  stockStatus: StockStatus
-  quantity: string
   visible: boolean
 }
 
@@ -39,8 +39,6 @@ const EMPTY_FORM: AccessoryForm = {
   category: 'حقائب ومحافظ',
   homeSection: '',
   photos: [],
-  stockStatus: 'in_stock',
-  quantity: '0',
   visible: true,
 }
 
@@ -56,18 +54,17 @@ const HOME_SECTION_OPTIONS: { value: NonNullHomeSection; label: string }[] = [
   { value: 'batteries', label: 'بطاريات' },
   { value: 'chargers', label: 'شواحن' },
   { value: 'monitors', label: 'شاشات' },
+  { value: 'keyboards', label: 'كيبوردات' },
+  { value: 'cables', label: 'كابلات الشواحن' },
 ]
-
-const STOCK_LABELS: Record<StockStatus, string> = {
-  in_stock: 'متوفر',
-  limited: 'محدود',
-  out_of_stock: 'غير متوفر',
-}
 
 const CATEGORY_SUGGESTIONS = [
   'حقائب ومحافظ',
   'ماوس وكيبورد',
   'شواحن وكابلات',
+  'HP',
+  'Dell',
+  'Lenovo',
   'سماعات وصوتيات',
   'تبريد واستاندات',
   'وصلات ومحولات',
@@ -83,13 +80,16 @@ export default function AccessoriesTab() {
   const [form, setForm] = useState<AccessoryForm>(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
+  const [sectionFilter, setSectionFilter] = useState<string>('all')
+  const [statusFilter, setStatusFilter] = useState<'active' | 'hidden' | 'removed' | 'all'>('active')
 
   const { startUpload, isUploading } = useUploadThing('productPhotos')
 
   const fetchData = async () => {
     try {
       setLoading(true)
-      const res = await api.get_accessories()
+      const res = await api.get_admin_accessories()
       const items = Array.isArray(res) ? res : res?.items || []
       setAccessories(items)
     } catch (err) {
@@ -117,8 +117,6 @@ export default function AccessoriesTab() {
       category: acc.category || 'أخرى',
       homeSection: acc.homeSection || '',
       photos: acc.photos || [],
-      stockStatus: acc.stockStatus || 'in_stock',
-      quantity: (acc.quantity ?? 0).toString(),
       visible: acc.visible ?? true,
     })
     setEditingId(acc.id)
@@ -151,8 +149,6 @@ export default function AccessoriesTab() {
         category: form.category.trim() || 'أخرى',
         homeSection: form.homeSection || null,
         photos: form.photos,
-        stockStatus: form.stockStatus,
-        quantity: parseInt(form.quantity, 10) || 0,
         visible: form.visible,
       }
 
@@ -171,12 +167,20 @@ export default function AccessoriesTab() {
     }
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('هل أنت تأكد من حذف هذا الإكسسوار؟')) return
-    setDeletingId(id)
+  const handleDelete = async (acc: Accessory) => {
+    const builtIn = acc.source === 'catalog'
+    const msg = builtIn
+      ? 'سيتم إزالة هذا المنتج من الموقع. يمكنك استرجاعه لاحقاً من فلتر "المحذوفة". متأكد؟'
+      : 'هل أنت متأكد من حذف هذا المنتج نهائياً؟'
+    if (!confirm(msg)) return
+    setDeletingId(acc.id)
     try {
-      await api.delete_accessory(id)
-      setAccessories(prev => prev.filter(a => a.id !== id))
+      await api.delete_accessory(acc.id)
+      setAccessories(prev =>
+        builtIn
+          ? prev.map(a => (a.id === acc.id ? { ...a, removed: true } : a))
+          : prev.filter(a => a.id !== acc.id)
+      )
     } catch (err) {
       alert(err instanceof Error ? err.message : 'فشل الحذف')
     } finally {
@@ -184,14 +188,41 @@ export default function AccessoriesTab() {
     }
   }
 
+  const handleRestore = async (acc: Accessory) => {
+    if (!confirm('استرجاع المنتج بقيمه الأصلية (الاسم والسعر الأصليين)؟')) return
+    try {
+      const restored = await api.restore_accessory(acc.id)
+      setAccessories(prev => prev.map(a => (a.id === acc.id ? { ...a, ...restored } : a)))
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'فشل الاسترجاع')
+    }
+  }
+
   const handleToggleVisible = async (acc: Accessory) => {
     try {
       const updated = await api.update_accessory(acc.id, { visible: !acc.visible })
-      setAccessories(prev => prev.map(a => (a.id === acc.id ? { ...a, visible: updated.visible } : a)))
+      setAccessories(prev =>
+        prev.map(a => (a.id === acc.id ? { ...a, visible: updated.visible, edited: updated.edited ?? a.edited } : a))
+      )
     } catch (err) {
       alert('فشل تغيير الحالة')
     }
   }
+
+  const filtered = useMemo(() => {
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    return accessories.filter(a => {
+      if (statusFilter === 'active' && (a.removed || !a.visible)) return false
+      if (statusFilter === 'hidden' && (a.removed || a.visible)) return false
+      if (statusFilter === 'removed' && !a.removed) return false
+      if (sectionFilter !== 'all' && a.homeSection !== sectionFilter) return false
+      if (words.length) {
+        const hay = `${a.name} ${a.category} ${a.price}`.toLowerCase()
+        if (!words.every(w => hay.includes(w))) return false
+      }
+      return true
+    })
+  }, [accessories, query, sectionFilter, statusFilter])
 
   if (loading) {
     return (
@@ -209,7 +240,7 @@ export default function AccessoriesTab() {
         <div>
           <h2 className="font-sans font-bold text-ink text-2xl">الإكسسوارات (Accessories)</h2>
           <p className="font-body text-sm text-ink-muted">
-            منتجات قائمة بذاتها تباع منفصلة عن اللابتوبات (شنط، ماوسات، شواحن، شاشات، بطاريات، رامات، هاردات) — اختر لكل منتج الصفحة التي سيظهر بها
+            المنتجات الأساسية (بطاريات، شواحن، كيبوردات، شاشات، شنط، كابلات) محفوظة في كود الموقع ولا تستهلك مساحة من قاعدة البيانات — يمكنك تعديل السعر أو الاسم أو إخفاء أو إزالة أي منتج، ويتم حفظ التغيير فقط
           </p>
         </div>
         <button
@@ -219,6 +250,42 @@ export default function AccessoriesTab() {
           <Plus className="w-4 h-4" />
           إضافة جديد
         </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
+          <input
+            type="text"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="ابحث بالاسم أو السعر..."
+            className="w-full ps-9 pe-3 py-2 border border-hairline rounded-xl font-body text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
+          />
+        </div>
+        <select
+          value={sectionFilter}
+          onChange={e => setSectionFilter(e.target.value)}
+          className="px-3 py-2 border border-hairline rounded-xl font-body text-sm bg-canvas"
+        >
+          <option value="all">كل الأقسام</option>
+          {HOME_SECTION_OPTIONS.map(o => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
+          className="px-3 py-2 border border-hairline rounded-xl font-body text-sm bg-canvas"
+        >
+          <option value="active">الظاهرة</option>
+          <option value="hidden">المخفية</option>
+          <option value="removed">المحذوفة</option>
+          <option value="all">الكل</option>
+        </select>
+        <span className="font-body text-xs text-ink-muted">{filtered.length} منتج</span>
       </div>
 
       {error && <div className="p-4 mb-4 bg-red-100 text-red-700 rounded-xl text-sm">{error}</div>}
@@ -232,21 +299,23 @@ export default function AccessoriesTab() {
               <th className="px-5 py-3 text-start">الفئة</th>
               <th className="px-5 py-3 text-start">يظهر في صفحة</th>
               <th className="px-5 py-3 text-start">السعر</th>
-              <th className="px-5 py-3 text-start">الكمية</th>
               <th className="px-5 py-3 text-start">الحالة</th>
               <th className="px-5 py-3 text-end">إجراءات</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-hairline">
-            {accessories.length === 0 ? (
+            {filtered.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-ink-muted">
-                  لا توجد إكسسوارات بعد
+                <td colSpan={7} className="py-12 text-center text-ink-muted">
+                  لا توجد منتجات مطابقة
                 </td>
               </tr>
             ) : (
-              accessories.map(acc => (
-                <tr key={acc.id} className="hover:bg-surface-1/50 transition-colors">
+              filtered.map(acc => (
+                <tr
+                  key={acc.id}
+                  className={cn('hover:bg-surface-1/50 transition-colors', acc.removed && 'opacity-60')}
+                >
                   <td className="px-5 py-3">
                     <div className="w-10 h-10 rounded-lg overflow-hidden bg-surface-1 border border-hairline relative">
                       {acc.photos?.[0] ? (
@@ -276,44 +345,72 @@ export default function AccessoriesTab() {
                   <td className="px-5 py-4 font-sans font-bold text-brand-primary text-sm">
                     {acc.price.toLocaleString('ar-EG')} ج.م
                   </td>
-                  <td className="px-5 py-4 font-body text-sm text-ink">
-                    {acc.quantity ?? 0}
-                  </td>
                   <td className="px-5 py-4">
-                    <span
-                      className={cn(
-                        'inline-block px-2.5 py-0.5 rounded-full text-xs font-body',
-                        acc.stockStatus === 'in_stock'
-                          ? 'bg-green-100 text-green-700'
-                          : acc.stockStatus === 'limited'
-                          ? 'bg-amber-100 text-amber-700'
-                          : 'bg-red-100 text-red-600'
+                    <div className="flex flex-wrap gap-1">
+                      <span
+                        className={cn(
+                          'inline-block px-2.5 py-0.5 rounded-full text-xs font-body',
+                          acc.removed
+                            ? 'bg-red-100 text-red-600'
+                            : acc.visible
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-gray-100 text-gray-500'
+                        )}
+                      >
+                        {acc.removed ? 'محذوف' : acc.visible ? 'ظاهر' : 'مخفي'}
+                      </span>
+                      {acc.source === 'catalog' && acc.edited && !acc.removed && (
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-body bg-amber-100 text-amber-700">
+                          معدّل
+                        </span>
                       )}
-                    >
-                      {STOCK_LABELS[acc.stockStatus]}
-                    </span>
+                    </div>
                   </td>
                   <td className="px-5 py-4 text-end space-s-2">
-                    <button
-                      onClick={() => handleToggleVisible(acc)}
-                      className="p-1.5 rounded-lg text-ink-muted hover:bg-surface-2 transition-colors"
-                      title={acc.visible ? 'إخفاء' : 'إظهار'}
-                    >
-                      {acc.visible ? <Eye className="w-4 h-4 text-green-600" /> : <EyeOff className="w-4 h-4 text-gray-400" />}
-                    </button>
-                    <button
-                      onClick={() => handleOpenEdit(acc)}
-                      className="p-1.5 rounded-lg text-ink-muted hover:bg-surface-2 transition-colors"
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(acc.id)}
-                      disabled={deletingId === acc.id}
-                      className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {acc.removed ? (
+                      <button
+                        onClick={() => handleRestore(acc)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-body font-semibold text-brand-primary hover:bg-brand-primary/10 transition-colors"
+                        title="استرجاع"
+                      >
+                        <RotateCcw className="w-4 h-4" />
+                        استرجاع
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() => handleToggleVisible(acc)}
+                          className="p-1.5 rounded-lg text-ink-muted hover:bg-surface-2 transition-colors"
+                          title={acc.visible ? 'إخفاء' : 'إظهار'}
+                        >
+                          {acc.visible ? <Eye className="w-4 h-4 text-green-600" /> : <EyeOff className="w-4 h-4 text-gray-400" />}
+                        </button>
+                        <button
+                          onClick={() => handleOpenEdit(acc)}
+                          className="p-1.5 rounded-lg text-ink-muted hover:bg-surface-2 transition-colors"
+                          title="تعديل"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        {acc.source === 'catalog' && acc.edited && (
+                          <button
+                            onClick={() => handleRestore(acc)}
+                            className="p-1.5 rounded-lg text-ink-muted hover:bg-surface-2 transition-colors"
+                            title="إرجاع للقيم الأصلية"
+                          >
+                            <RotateCcw className="w-4 h-4" />
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleDelete(acc)}
+                          disabled={deletingId === acc.id}
+                          className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                          title="حذف"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))
@@ -329,7 +426,7 @@ export default function AccessoriesTab() {
           <div className="relative bg-canvas border border-hairline rounded-[24px] w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-hairline">
               <h3 className="font-sans font-bold text-ink text-lg">
-                {editingId ? 'تعديل الإكسسوار' : 'إكسسوار جديد'}
+                {editingId ? 'تعديل المنتج' : 'منتج جديد'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -406,31 +503,6 @@ export default function AccessoriesTab() {
                 <p className="mt-1 font-body text-[11px] text-ink-muted">
                   يحدد هذا القسم الذي يظهر فيه المنتج في الصفحة الرئيسية وصفحة القسم الخاصة به
                 </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-body text-xs text-ink-muted mb-1">الكمية بالمخزن</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={form.quantity}
-                    onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))}
-                    className="w-full px-3 py-2 border border-hairline rounded-xl font-body text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
-                  />
-                </div>
-                <div>
-                  <label className="block font-body text-xs text-ink-muted mb-1">حالة التوفر</label>
-                  <select
-                    value={form.stockStatus}
-                    onChange={e => setForm(f => ({ ...f, stockStatus: e.target.value as StockStatus }))}
-                    className="w-full px-3 py-2 border border-hairline rounded-xl font-body text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
-                  >
-                    <option value="in_stock">متوفر</option>
-                    <option value="limited">محدود</option>
-                    <option value="out_of_stock">غير متوفر</option>
-                  </select>
-                </div>
               </div>
 
               <div>

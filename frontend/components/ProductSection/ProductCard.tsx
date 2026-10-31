@@ -42,8 +42,9 @@ export default function ProductCard({ product }: ProductCardProps) {
   const categoryLabel = !isLaptop ? product.category : ''
   const badgeLabel = isLaptop ? product.badge || product.discountBadge : ''
 
-  const isOutOfStock = product.stockStatus === 'out_of_stock'
-  const isLimited = product.stockStatus === 'limited'
+  const stockStatus = isLaptop ? product.stockStatus : undefined
+  const isOutOfStock = stockStatus === 'out_of_stock'
+  const isLimited = stockStatus === 'limited'
   const href = isLaptop ? `/laptops/${product.id}` : `/category/${(product as Accessory).homeSection || ''}`
 
   const handleQuickView = (e: React.MouseEvent) => {

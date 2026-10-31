@@ -103,3 +103,12 @@ After security fixes, some endpoints now return paginated responses:
 - `GET /api/products` now returns `{ items, total, page, pages }`
 - `GET /api/orders` now returns `{ items, total, page, pages }`
 - Frontend code updated to handle both old array responses and new paginated objects for backward compatibility during transition
+
+## Built-in product catalog (batteries, chargers, cables, keyboards, screens, bags)
+- ~175 products live in CODE: `backend/src/data/accessory-catalog.ts` (rows of `[item number, name, price]`). They use **no database space**.
+- Product ids are `cat-<item number>`. Never renumber/reuse a row — admin edits are stored against that id.
+- Admin edit / hide / remove of a built-in product saves a tiny override doc (`catalogoverrides` collection, model `CatalogOverride`) containing only the changed fields. Changing a value back to the default deletes the doc. "Restore" (`POST /api/accessories/:id/restore`) deletes it too.
+- Products created from the dashboard are still normal `accessories` documents (database).
+- `lib/accessory-catalog.ts` merges code + overrides + custom products (30 s in-memory cache, invalidated on every write).
+- Accessories have **no stock/quantity**: no stock fields, no inventory rows, no stock decrement on orders. (Laptops and add-ons still track stock.)
+- Public: `GET /api/accessories`. Admin (all incl. hidden/removed): `GET /api/admin/accessories`.

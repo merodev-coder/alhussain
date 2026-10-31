@@ -12,6 +12,8 @@ import {
   BatteryCharging,
   Plug,
   Monitor,
+  Keyboard,
+  Cable,
   type LucideIcon,
 } from 'lucide-react'
 import type { CategoryQuickAccess, CategoryRecord } from '@/lib/types'
@@ -30,6 +32,8 @@ export const DEFAULT_CATEGORIES: CategoryQuickAccess[] = [
   { id: 'batteries', name: 'بطاريات', slug: 'batteries', sectionKey: 'batteries', icon: BatteryCharging },
   { id: 'chargers', name: 'شواحن', slug: 'chargers', sectionKey: 'chargers', icon: Plug },
   { id: 'monitors', name: 'شاشات', slug: 'monitors', sectionKey: 'monitors', icon: Monitor },
+  { id: 'keyboards', name: 'كيبوردات', slug: 'keyboards', sectionKey: 'keyboards', icon: Keyboard },
+  { id: 'cables', name: 'كابلات الشواحن', slug: 'cables', sectionKey: 'cables', icon: Cable },
 ]
 
 const ICON_BY_SLUG: Record<string, LucideIcon> = {
@@ -41,6 +45,8 @@ const ICON_BY_SLUG: Record<string, LucideIcon> = {
   batteries: BatteryCharging,
   chargers: Plug,
   monitors: Monitor,
+  keyboards: Keyboard,
+  cables: Cable,
 }
 
 export default function CategoryRow() {

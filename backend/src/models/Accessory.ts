@@ -1,6 +1,6 @@
 import mongoose, { Schema } from 'mongoose'
-import type { StockStatus } from './Product.js'
 
+// NOTE: accessories no longer track stock/quantity.
 // The dashboard page an accessory shows on, mirroring Product.homeSection's
 // non-laptop slugs. Lets the admin pick "which page" a mouse/charger/monitor
 // etc. appears on from a single Accessories tab, instead of maintaining a
@@ -13,6 +13,8 @@ export const ACCESSORY_HOME_SECTIONS = [
   'batteries',
   'chargers',
   'monitors',
+  'keyboards',
+  'cables',
 ] as const
 
 export type AccessoryHomeSection = (typeof ACCESSORY_HOME_SECTIONS)[number]
@@ -26,8 +28,6 @@ export interface AccessoryDoc {
   category: string
   homeSection: AccessoryHomeSection | null
   photos: string[]
-  stockStatus: StockStatus
-  quantity: number
   visible: boolean
   dbIndex: number
   createdAt: Date
@@ -46,12 +46,6 @@ const AccessorySchema = new Schema<AccessoryDoc>(
       default: null,
     },
     photos: { type: [String], default: [] },
-    stockStatus: {
-      type: String,
-      enum: ['in_stock', 'limited', 'out_of_stock'],
-      default: 'in_stock',
-    },
-    quantity: { type: Number, default: 0, min: 0 },
     visible: { type: Boolean, default: true },
     dbIndex: { type: Number, required: true, default: 0 },
   },

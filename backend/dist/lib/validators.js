@@ -101,6 +101,8 @@ export const accessoryHomeSectionSchema = z.enum([
     'batteries',
     'chargers',
     'monitors',
+    'keyboards',
+    'cables',
 ]);
 export const accessoryInputSchema = z.object({
     name: z.string().min(1, 'الاسم مطلوب'),
@@ -109,9 +111,19 @@ export const accessoryInputSchema = z.object({
     category: z.string().default('other'),
     homeSection: accessoryHomeSectionSchema.nullable().optional(),
     photos: z.array(z.string().url()).default([]),
-    stockStatus: stockStatusSchema.default('in_stock'),
-    quantity: z.coerce.number().min(0).optional(),
     visible: z.boolean().default(true),
+});
+// For PATCH: every field optional with NO defaults, so a partial update only
+// touches the fields that were actually sent (zod 4's .partial() would
+// re-apply defaults like visible=true / category='other').
+export const accessoryPatchSchema = z.object({
+    name: z.string().min(1, 'الاسم مطلوب').optional(),
+    price: z.coerce.number().min(0, 'السعر غير صحيح').optional(),
+    description: z.string().optional(),
+    category: z.string().optional(),
+    homeSection: accessoryHomeSectionSchema.nullable().optional(),
+    photos: z.array(z.string().url()).optional(),
+    visible: z.boolean().optional(),
 });
 export const shippingRatePatchSchema = z.object({
     cost: z.coerce.number().min(0).optional(),
@@ -119,7 +131,7 @@ export const shippingRatePatchSchema = z.object({
     active: z.boolean().optional(),
 });
 export const inventoryAdjustSchema = z.object({
-    itemType: z.enum(['laptop', 'addon', 'accessory']),
+    itemType: z.enum(['laptop', 'addon']),
     itemId: z.string().min(1),
     quantity: z.coerce.number().min(0),
     reason: z.string().min(1, 'سبب التعديل مطلوب'),

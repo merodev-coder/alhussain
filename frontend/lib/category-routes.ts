@@ -5,8 +5,8 @@
 // in this store is a laptop by design (cpu/gpu/ram/storage fields), so it
 // keeps using the full `/laptops` catalog page with its spec filters.
 //
-// The other 7 slugs (bags, mice, ram, storage, batteries, chargers,
-// monitors) are standalone items backed by the `Accessory` model, tagged
+// The other slugs (bags, mice, ram, storage, batteries, chargers,
+// monitors, keyboards, cables) are standalone items backed by the `Accessory` model, tagged
 // with a matching `homeSection`. They each get their own page at
 // `/category/[slug]`, which fetches only accessories tagged for that
 // section — so "شاشات" only ever shows monitors, never a laptop.
@@ -26,6 +26,8 @@ export const CATEGORY_PAGE_SLUGS = [
   'batteries',
   'chargers',
   'monitors',
+  'keyboards',
+  'cables',
 ] as const
 
 export type CategoryPageSlug = (typeof CATEGORY_PAGE_SLUGS)[number]
@@ -61,5 +63,13 @@ export const CATEGORY_PAGE_META: Record<
   monitors: {
     title: 'الشاشات',
     description: 'شاشات لابتوب بديلة وشاشات خارجية بجودة عرض عالية',
+  },
+  keyboards: {
+    title: 'كيبوردات اللابتوب',
+    description: 'كيبوردات بديلة لمختلف موديلات اللابتوب بجودة ممتازة وتركيب سهل',
+  },
+  cables: {
+    title: 'كابلات الشواحن',
+    description: 'كابلات شواحن لمختلف الماركات والموديلات',
   },
 }

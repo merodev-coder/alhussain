@@ -119,7 +119,7 @@ export class DatabaseRouter {
         for (let i = 0; i < connections.length; i++) {
             try {
                 const connection = connections[i];
-                const collections = ['products', 'orders', 'addons', 'accessories', 'specOptions', 'pricelists', 'shippingRates', 'inventoryLogs'];
+                const collections = ['products', 'orders', 'addons', 'accessories', 'catalogoverrides', 'specOptions', 'pricelists', 'shippingRates', 'inventoryLogs'];
                 const counts = {};
                 for (const collection of collections) {
                     try {

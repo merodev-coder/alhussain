@@ -26,6 +26,8 @@ const INITIAL_CATEGORIES = [
   { slug: 'batteries', name: 'بطاريات', image: null, order: 6 },
   { slug: 'chargers', name: 'شواحن', image: null, order: 7 },
   { slug: 'monitors', name: 'شاشات', image: null, order: 8 },
+  { slug: 'keyboards', name: 'كيبوردات', image: null, order: 9 },
+  { slug: 'cables', name: 'كابلات الشواحن', image: null, order: 10 },
 ] as const
 
 // GET /api/categories - Fetch all 8 categories (auto-seeds on first run)

@@ -119,6 +119,12 @@ export const api = {
   update_accessory: (id: string, data: any) =>
     apiRequest<any>(`/api/accessories/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   delete_accessory: (id: string) => apiRequest<any>(`/api/accessories/${id}`, { method: 'DELETE' }),
+  // Admin: every product incl. hidden + removed built-in ones
+  get_admin_accessories: () =>
+    apiRequest<{ items: any[]; total: number }>('/api/admin/accessories'),
+  // Restore a built-in product to its original (code) values
+  restore_accessory: (id: string) =>
+    apiRequest<any>(`/api/accessories/${id}/restore`, { method: 'POST' }),
 
   // Shipping Rates
   get_shipping_rates: () => apiRequest<any[]>('/api/shipping-rates'),

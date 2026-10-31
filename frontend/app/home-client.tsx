@@ -18,7 +18,17 @@ import type { Accessory, HeroSlide, Product } from '@/lib/types'
 // Product in this store is a laptop by model design (cpu/gpu/ram/storage
 // fields), so that row always shows the full catalog rather than only
 // products explicitly tagged homeSection: 'laptops'.
-const ACCESSORY_SECTIONS = ['bags', 'mice', 'storage', 'ram', 'monitors', 'batteries', 'chargers'] as const
+const ACCESSORY_SECTIONS = [
+  'bags',
+  'mice',
+  'storage',
+  'ram',
+  'monitors',
+  'batteries',
+  'chargers',
+  'keyboards',
+  'cables',
+] as const
 
 type AccessorySectionKey = (typeof ACCESSORY_SECTIONS)[number]
 
@@ -31,6 +41,8 @@ const SECTION_LABELS: Record<AccessorySectionKey | 'laptops', string> = {
   batteries: 'بطاريات',
   chargers: 'شواحن',
   monitors: 'شاشات',
+  keyboards: 'كيبوردات',
+  cables: 'كابلات الشواحن',
 }
 
 export default function HomeClient() {
@@ -80,7 +92,7 @@ export default function HomeClient() {
     // chargers, monitors) live on the Accessory model, tagged with a
     // matching homeSection — walk all pages the same way as products.
     async function fetchAllAccessories() {
-      const PAGE_SIZE = 100
+      const PAGE_SIZE = 200 // the whole accessories catalog in one request
       try {
         const first = await api.get_accessories('', 1, PAGE_SIZE)
         const firstItems = Array.isArray(first) ? first : first.items || []
@@ -130,7 +142,17 @@ export default function HomeClient() {
         sections[section] = visibleAccessories.filter(item => item.homeSection === section)
         return sections
       },
-      { bags: [], mice: [], storage: [], ram: [], monitors: [], batteries: [], chargers: [] }
+      {
+        bags: [],
+        mice: [],
+        storage: [],
+        ram: [],
+        monitors: [],
+        batteries: [],
+        chargers: [],
+        keyboards: [],
+        cables: [],
+      }
     )
   }, [visibleAccessories])
 
@@ -268,6 +290,24 @@ export default function HomeClient() {
         sectionKey="batteries"
         categorySlug="batteries"
         products={sectionProducts.batteries}
+        loading={productsLoading}
+      />
+
+      <ProductSection
+        id="section-keyboards"
+        title={SECTION_LABELS.keyboards}
+        sectionKey="keyboards"
+        categorySlug="keyboards"
+        products={sectionProducts.keyboards}
+        loading={productsLoading}
+      />
+
+      <ProductSection
+        id="section-cables"
+        title={SECTION_LABELS.cables}
+        sectionKey="cables"
+        categorySlug="cables"
+        products={sectionProducts.cables}
         loading={productsLoading}
       />
 

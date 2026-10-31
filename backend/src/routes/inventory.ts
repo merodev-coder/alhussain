@@ -2,7 +2,6 @@ import { Router, Request, Response } from 'express'
 import { z } from 'zod'
 import { getProductModel } from '../models/Product.js'
 import { getAddonModel } from '../models/Addon.js'
-import { getAccessoryModel } from '../models/Accessory.js'
 import { getInventoryLogModel } from '../models/InventoryLog.js'
 import { inventoryAdjustSchema } from '../lib/validators.js'
 import { requireAdmin } from '../middleware/auth.js'
@@ -10,14 +9,14 @@ import { logError } from '../lib/logger.js'
 import { DatabaseRouter } from '../lib/db-router.js'
 import { withIds } from '../lib/json.js'
 import { suggestStockStatus } from '../lib/stock.js'
-import { findAccessoryById, findAddonById, findProductById } from '../lib/catalog.js'
+import { findAddonById, findProductById } from '../lib/catalog.js'
 
 const router = Router()
 
 type Row = {
   id: string
   name: string
-  category: 'laptop' | 'addon' | 'accessory'
+  category: 'laptop' | 'addon'
   subcategory?: string
   stockStatus: string
   quantity: number
@@ -28,7 +27,7 @@ router.get('/api/inventory', requireAdmin, async (req: Request, res: Response): 
   try {
     const { category, lowStock } = req.query
 
-    const [products, addons, accessories] = await Promise.all([
+    const [products, addons] = await Promise.all([
       DatabaseRouter.readAcrossAllDatabases(
         async connection => getProductModel(connection).find().lean(),
         'products'
@@ -36,11 +35,7 @@ router.get('/api/inventory', requireAdmin, async (req: Request, res: Response): 
       DatabaseRouter.readAcrossAllDatabases(
         async connection => getAddonModel(connection).find().lean(),
         'addons'
-      ),
-      DatabaseRouter.readAcrossAllDatabases(
-        async connection => getAccessoryModel(connection).find().lean(),
-        'accessories'
-      ),
+      )
     ])
 
     let rows: Row[] = [
@@ -57,15 +52,6 @@ router.get('/api/inventory', requireAdmin, async (req: Request, res: Response): 
         id: a.id,
         name: a.name,
         category: 'addon' as const,
-        subcategory: a.category,
-        stockStatus: a.stockStatus,
-        quantity: a.quantity ?? 0,
-        dbIndex: a.dbIndex ?? 0,
-      })),
-      ...withIds(accessories).map(a => ({
-        id: a.id,
-        name: a.name,
-        category: 'accessory' as const,
         subcategory: a.category,
         stockStatus: a.stockStatus,
         quantity: a.quantity ?? 0,
@@ -102,7 +88,7 @@ router.get('/api/inventory/logs', requireAdmin, async (_req: Request, res: Respo
 
 router.get('/api/inventory/export.csv', requireAdmin, async (_req: Request, res: Response): Promise<void> => {
   try {
-    const [products, addons, accessories] = await Promise.all([
+    const [products, addons] = await Promise.all([
       DatabaseRouter.readAcrossAllDatabases(
         async connection => getProductModel(connection).find().lean(),
         'products'
@@ -110,11 +96,7 @@ router.get('/api/inventory/export.csv', requireAdmin, async (_req: Request, res:
       DatabaseRouter.readAcrossAllDatabases(
         async connection => getAddonModel(connection).find().lean(),
         'addons'
-      ),
-      DatabaseRouter.readAcrossAllDatabases(
-        async connection => getAccessoryModel(connection).find().lean(),
-        'accessories'
-      ),
+      )
     ])
 
     const lines = ['name,category,quantity,stockStatus']
@@ -123,9 +105,6 @@ router.get('/api/inventory/export.csv', requireAdmin, async (_req: Request, res:
     }
     for (const a of withIds(addons)) {
       lines.push(`"${a.name.replace(/"/g, '""')}",addon,${a.quantity ?? 0},${a.stockStatus}`)
-    }
-    for (const a of withIds(accessories)) {
-      lines.push(`"${a.name.replace(/"/g, '""')}",accessory,${a.quantity ?? 0},${a.stockStatus}`)
     }
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8')
@@ -151,9 +130,7 @@ router.patch('/api/inventory', requireAdmin, async (req: Request, res: Response)
     const lookup =
       data.itemType === 'laptop'
         ? await findProductById(data.itemId)
-        : data.itemType === 'addon'
-          ? await findAddonById(data.itemId)
-          : await findAccessoryById(data.itemId)
+        : await findAddonById(data.itemId)
 
     if (!lookup) {
       res.status(404).json({ error: 'العنصر غير موجود' })
@@ -182,16 +159,6 @@ router.patch('/api/inventory', requireAdmin, async (req: Request, res: Response)
             stockStatus,
           }),
         'addon'
-      )
-    } else {
-      await DatabaseRouter.updateOnDatabase(
-        lookup.dbIndex,
-        async connection =>
-          getAccessoryModel(connection).findByIdAndUpdate(data.itemId, {
-            quantity: data.quantity,
-            stockStatus,
-          }),
-        'accessory'
       )
     }
 

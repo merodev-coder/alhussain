@@ -25,7 +25,6 @@ const STOCK_LABELS: Record<StockStatus, string> = {
 const CATEGORY_LABELS: Record<InventoryItem['category'], string> = {
   laptop: 'لابتوب',
   addon: 'إضافة',
-  accessory: 'إكسسوار',
 }
 
 export default function InventoryTab() {
@@ -163,7 +162,6 @@ export default function InventoryTab() {
           <option value="all">جميع الفئات</option>
           <option value="laptop">اللابتوبات</option>
           <option value="addon">الإضافات</option>
-          <option value="accessory">الإكسسوارات</option>
         </select>
 
         <label className="flex items-center gap-2 text-xs font-body text-ink cursor-pointer ms-auto">

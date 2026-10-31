@@ -62,13 +62,33 @@ export interface CategoryQuickAccess {
   name: string
   slug: string
   icon: import('lucide-react').LucideIcon
-  sectionKey: 'laptops' | 'bags' | 'mice' | 'ram' | 'storage' | 'batteries' | 'chargers' | 'monitors'
+  sectionKey:
+    | 'laptops'
+    | 'bags'
+    | 'mice'
+    | 'ram'
+    | 'storage'
+    | 'batteries'
+    | 'chargers'
+    | 'monitors'
+    | 'keyboards'
+    | 'cables'
 }
 
 // Dashboard-managed category tile record (backend Category model).
 export interface CategoryRecord {
   id: string
-  slug: 'laptops' | 'bags' | 'mice' | 'ram' | 'storage' | 'batteries' | 'chargers' | 'monitors'
+  slug:
+    | 'laptops'
+    | 'bags'
+    | 'mice'
+    | 'ram'
+    | 'storage'
+    | 'batteries'
+    | 'chargers'
+    | 'monitors'
+    | 'keyboards'
+    | 'cables'
   name: string
   image: string | null
   order: number
@@ -98,8 +118,12 @@ export type AccessoryHomeSection =
   | 'batteries'
   | 'chargers'
   | 'monitors'
+  | 'keyboards'
+  | 'cables'
   | null
 
+// Accessories (batteries, chargers, keyboards, screens, bags, cables...) have
+// NO stock/quantity — the store doesn't track it for these products.
 export type Accessory = {
   id: string
   name: string
@@ -108,9 +132,13 @@ export type Accessory = {
   category: string
   homeSection?: AccessoryHomeSection
   photos: string[]
-  stockStatus: StockStatus
-  quantity: number
   visible: boolean
+  /** 'catalog' = built into the code, 'custom' = added from the dashboard */
+  source?: 'catalog' | 'custom'
+  /** a built-in product the admin changed (price, name, hidden...) */
+  edited?: boolean
+  /** a built-in product the admin removed (restorable) */
+  removed?: boolean
   dbIndex?: number
   createdAt?: string
 }
@@ -176,7 +204,7 @@ export type ShippingRate = {
 export type InventoryItem = {
   id: string
   name: string
-  category: 'laptop' | 'addon' | 'accessory'
+  category: 'laptop' | 'addon'
   subcategory?: string
   stockStatus: StockStatus
   quantity: number

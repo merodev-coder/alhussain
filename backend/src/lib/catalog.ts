@@ -1,6 +1,6 @@
 import { getProductModel } from '../models/Product.js'
 import { getAddonModel } from '../models/Addon.js'
-import { getAccessoryModel } from '../models/Accessory.js'
+import { findAccessoryView } from './accessory-catalog.js'
 import { getShippingRateModel } from '../models/ShippingRate.js'
 import { DatabaseRouter } from './db-router.js'
 import { withId } from './json.js'
@@ -26,13 +26,8 @@ export async function findAddonById(id: string) {
 }
 
 export async function findAccessoryById(id: string) {
-  const found = await DatabaseRouter.findByIdAcrossDatabases(
-    id,
-    async (connection, accessoryId) => getAccessoryModel(connection).findById(accessoryId).lean(),
-    'accessory'
-  )
-  if (!found) return null
-  return { ...withId(found.result), dbIndex: found.dbIndex }
+  // Built-in products live in code (+ small admin overrides); custom ones in the DB.
+  return findAccessoryView(id)
 }
 
 export async function findShippingRate(governorate: string) {

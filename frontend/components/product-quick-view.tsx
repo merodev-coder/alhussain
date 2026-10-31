@@ -29,8 +29,9 @@ export default function QuickViewModal({ product, open, onOpenChange }: Props) {
 
   const isLaptop = isLaptopProduct(product)
   const photos = product.photos?.length ? product.photos : ['/logo.jpeg']
-  const isOutOfStock = product.stockStatus === 'out_of_stock'
-  const isLimited = product.stockStatus === 'limited'
+  const stockStatus = isLaptop ? product.stockStatus : undefined
+  const isOutOfStock = stockStatus === 'out_of_stock'
+  const isLimited = stockStatus === 'limited'
   const href = isLaptop
     ? `/laptops/${product.id}`
     : `/category/${(product as Accessory).homeSection || ''}`
