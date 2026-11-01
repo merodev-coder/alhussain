@@ -1,7 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Cairo, Tajawal } from 'next/font/google'
-import { ThemeProvider } from '@/components/theme-provider'
 import SplashScreen from '@/components/SplashScreen'
 import './globals.css'
 
@@ -54,8 +53,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Pinch-zoom stays enabled (accessibility); the old maximumScale: 1 blocked it.
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#0A7F7B' },
-    { media: '(prefers-color-scheme: dark)', color: '#0A0F10' },
+    { color: '#0A7F7B' },
   ],
 }
 
@@ -66,13 +64,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning className={`${cairo.variable} ${tajawal.variable} bg-canvas`}>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var stored=localStorage.getItem('alhussain_theme');var isDark=stored==='dark'||(stored!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(isDark){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`,
-          }}
-        />
-      </head>
       <body className="antialiased font-body text-ink">
         <a
           href="#main-content"
@@ -80,11 +71,9 @@ export default function RootLayout({
         >
           تخطي إلى المحتوى
         </a>
-        <ThemeProvider>
-          <SplashScreen />
-          {children}
-          {process.env.NODE_ENV === 'production' && <Analytics />}
-        </ThemeProvider>
+        <SplashScreen />
+        {children}
+        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )

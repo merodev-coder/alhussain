@@ -6,7 +6,6 @@ import AdminLogin from './admin-login'
 import AdminDashboard from './admin-dashboard'
 import { useEffect, useState } from 'react'
 import { clientLogger } from '@/lib/client-logger'
-import { ThemeProvider } from '@/components/theme-provider'
 import { Loader2 } from 'lucide-react'
 
 export default function AdminPageClient() {
@@ -49,25 +48,19 @@ export default function AdminPageClient() {
 
   if (loading) {
     return (
-      <ThemeProvider>
-        <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen">
           <Loader2 className="animate-spin text-brand-primary h-12 w-12" />
         </div>
-      </ThemeProvider>
     )
   }
 
   if (!isAuthenticated) {
     return (
-      <ThemeProvider>
-        <AdminLogin onLoginSuccess={handleLoginSuccess} />
-      </ThemeProvider>
+      <AdminLogin onLoginSuccess={handleLoginSuccess} />
     )
   }
 
   return (
-    <ThemeProvider>
-      <AdminDashboard onLogout={handleLogout} />
-    </ThemeProvider>
+    <AdminDashboard onLogout={handleLogout} />
   )
 }

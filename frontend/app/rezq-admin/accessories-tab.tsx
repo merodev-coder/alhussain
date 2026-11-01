@@ -48,14 +48,12 @@ const EMPTY_FORM: AccessoryForm = {
 // within that page (e.g. homeSection="mice" + category="ماوس لاسلكي").
 const HOME_SECTION_OPTIONS: { value: NonNullHomeSection; label: string }[] = [
   { value: 'bags', label: 'شنط' },
-  { value: 'mice', label: 'ماوسات' },
   { value: 'ram', label: 'رامات' },
   { value: 'storage', label: 'هاردات' },
   { value: 'batteries', label: 'بطاريات' },
   { value: 'chargers', label: 'شواحن' },
   { value: 'monitors', label: 'شاشات' },
   { value: 'keyboards', label: 'كيبوردات' },
-  { value: 'cables', label: 'كابلات الشواحن' },
 ]
 
 const CATEGORY_SUGGESTIONS = [
@@ -240,7 +238,7 @@ export default function AccessoriesTab() {
         <div>
           <h2 className="font-sans font-bold text-ink text-2xl">الإكسسوارات (Accessories)</h2>
           <p className="font-body text-sm text-ink-muted">
-            المنتجات الأساسية (بطاريات، شواحن، كيبوردات، شاشات، شنط، كابلات) محفوظة في كود الموقع ولا تستهلك مساحة من قاعدة البيانات — يمكنك تعديل السعر أو الاسم أو إخفاء أو إزالة أي منتج، ويتم حفظ التغيير فقط
+            المنتجات الأساسية (بطاريات، شواحن، كيبوردات، شاشات، شنط) محفوظة في كود الموقع ولا تستهلك مساحة من قاعدة البيانات — يمكنك تعديل السعر أو الاسم أو إخفاء أو إزالة أي منتج، ويتم حفظ التغيير فقط
           </p>
         </div>
         <button

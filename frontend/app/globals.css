@@ -114,50 +114,6 @@
 }
 
 
-.dark {
-  color-scheme: dark;
-  --brand: #0EA8A3;
-  --brand-accent: #F2994A;
-  --background: #0A0F10;
-  --foreground: #E8F0EF;
-  --card: #121A1A;
-  --card-foreground: #E8F0EF;
-  --popover: #121A1A;
-  --popover-foreground: #E8F0EF;
-  --primary: #0EA8A3;
-  --primary-foreground: #FFFFFF;
-  --secondary: #162222;
-  --secondary-foreground: #E8F0EF;
-  --muted: #162222;
-  --muted-foreground: #8C9E9D;
-  --accent: #1D2E2E;
-  --accent-foreground: #E8F0EF;
-  --destructive: #EF4444;
-  --border: #233535;
-  --input: #233535;
-  --ring: #0EA8A3;
-
-  --canvas: #0A0F10;
-  --surface-1: #121A1A;
-  --surface-2: #182424;
-  --hairline: #233535;
-  --ink: #E8F0EF;
-  --ink-muted: #8C9E9D;
-  --color-canvas: var(--canvas);
-  --color-surface-1: var(--surface-1);
-  --color-surface-2: var(--surface-2);
-  --color-hairline: var(--hairline);
-  --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-
-  --bg-primary: #0f0f0f;
-  --bg-secondary: #111827;
-  --bg-card: #1f2937;
-  --text-primary: #f9fafb;
-  --text-muted: #9ca3af;
-  --border-color: #374151;
-  --accent-color: #3b82f6;
-}
 
 @media print {
   @page {

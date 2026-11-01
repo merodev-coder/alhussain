@@ -7,14 +7,12 @@ import mongoose, { Schema } from 'mongoose'
 export const CATEGORY_SLUGS = [
   'laptops',
   'bags',
-  'mice',
   'ram',
   'storage',
   'batteries',
   'chargers',
   'monitors',
   'keyboards',
-  'cables',
 ] as const
 
 export interface CategoryDoc {

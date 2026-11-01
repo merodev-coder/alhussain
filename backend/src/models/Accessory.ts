@@ -7,14 +7,12 @@ import mongoose, { Schema } from 'mongoose'
 // second free-form taxonomy alongside `category`.
 export const ACCESSORY_HOME_SECTIONS = [
   'bags',
-  'mice',
   'ram',
   'storage',
   'batteries',
   'chargers',
   'monitors',
   'keyboards',
-  'cables',
 ] as const
 
 export type AccessoryHomeSection = (typeof ACCESSORY_HOME_SECTIONS)[number]

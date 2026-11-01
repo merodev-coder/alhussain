@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import type { Accessory, Product } from '@/lib/types'
 import { getCategoryHref } from '@/lib/category-routes'
-import ProductCarousel from './ProductCarousel'
+import ProductCard from './ProductCard'
 import ProductCardSkeleton from './ProductCardSkeleton'
 import Reveal from '@/components/home/reveal'
 
@@ -25,16 +25,12 @@ interface ProductSectionProps {
   loading?: boolean
 }
 
-// Show at most this many products in the home page carousel; the rest are reachable via "View All".
-// Kept modest on purpose — a store with 80+ laptops rendering every single
-// card into the DOM on the homepage (across two rows that both use the full
-// catalog) was a big chunk of the site's slowness: dozens of extra cards,
-// each with its own image, hover layers and entrance animation, sitting
-// off-screen in a horizontal scroller nobody was likely to scroll that far
-// into anyway. Capping this and sending people to the full "View All" page
-// for the rest keeps the homepage light without losing any products.
-const MAX_VISIBLE = 20
-const SKELETON_COUNT = 4
+// Home-page rows are a fixed, NON-scrolling grid showing only the first few
+// products — nothing scrolls sideways, so the page never "sticks" while you
+// scroll down. The rest are one tap away via "عرض الكل".
+const MAX_VISIBLE = 10
+const SKELETON_COUNT = 5
+const GRID_CLASSES = 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5'
 
 export default function ProductSection({
   id,
@@ -78,20 +74,18 @@ export default function ProductSection({
         </Reveal>
 
         {loading ? (
-          <div className="flex gap-4 sm:gap-6 overflow-hidden">
+          <div className={GRID_CLASSES}>
             {Array.from({ length: SKELETON_COUNT }).map((_, idx) => (
-              <div
-                key={idx}
-                className="shrink-0 w-[calc(50%-8px)] sm:w-[calc(33.333%-16px)] lg:w-[calc(20%-16px)] xl:w-[calc(16.666%-14px)]"
-              >
-                <ProductCardSkeleton />
-              </div>
+              <ProductCardSkeleton key={idx} />
             ))}
           </div>
         ) : (
-          // Auto-advancing product carousel
           <Reveal direction="scale" delay={100}>
-            <ProductCarousel products={visibleProducts} sectionKey={sectionKey} />
+            <div className={GRID_CLASSES}>
+              {visibleProducts.map(product => (
+                <ProductCard key={`${sectionKey}-${product.id}`} product={product} />
+              ))}
+            </div>
           </Reveal>
         )}
       </div>

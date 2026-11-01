@@ -6,14 +6,12 @@ import mongoose, { Schema } from 'mongoose';
 // second free-form taxonomy alongside `category`.
 export const ACCESSORY_HOME_SECTIONS = [
     'bags',
-    'mice',
     'ram',
     'storage',
     'batteries',
     'chargers',
     'monitors',
     'keyboards',
-    'cables',
 ];
 const AccessorySchema = new Schema({
     name: { type: String, required: true, trim: true },

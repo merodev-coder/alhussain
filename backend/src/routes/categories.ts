@@ -20,14 +20,12 @@ const categoryUpdateSchema = z.object({
 const INITIAL_CATEGORIES = [
   { slug: 'laptops', name: 'لابتوبات', image: null, order: 1 },
   { slug: 'bags', name: 'شنط', image: null, order: 2 },
-  { slug: 'mice', name: 'ماوسات', image: null, order: 3 },
   { slug: 'ram', name: 'رامات', image: null, order: 4 },
   { slug: 'storage', name: 'هاردات', image: null, order: 5 },
   { slug: 'batteries', name: 'بطاريات', image: null, order: 6 },
   { slug: 'chargers', name: 'شواحن', image: null, order: 7 },
   { slug: 'monitors', name: 'شاشات', image: null, order: 8 },
   { slug: 'keyboards', name: 'كيبوردات', image: null, order: 9 },
-  { slug: 'cables', name: 'كابلات الشواحن', image: null, order: 10 },
 ] as const
 
 // GET /api/categories - Fetch all 8 categories (auto-seeds on first run)
@@ -40,6 +38,10 @@ router.get('/api/categories', async (req: Request, res: Response): Promise<void>
 
     // Auto-seed any missing categories (covers both a brand-new store and a
     // slug added to CATEGORY_SLUGS after the store already had some seeded).
+    // Retired categories (e.g. mice, cables) may still exist in the database — never show them.
+    const ALLOWED = new Set<string>(INITIAL_CATEGORIES.map(c => c.slug))
+    allCategories = allCategories.filter(c => ALLOWED.has(c.slug))
+
     const existingSlugs = new Set(allCategories.map(c => c.slug))
     const missing = INITIAL_CATEGORIES.filter(c => !existingSlugs.has(c.slug))
 
@@ -53,10 +55,12 @@ router.get('/api/categories', async (req: Request, res: Response): Promise<void>
           return true
         }, 'category')
 
-        allCategories = await DatabaseRouter.readAcrossAllDatabases(async connection => {
-          const CategoryModel = getCategoryModel(connection)
-          return CategoryModel.find().sort({ order: 1 }).lean()
-        }, 'categories')
+        allCategories = (
+          await DatabaseRouter.readAcrossAllDatabases(async connection => {
+            const CategoryModel = getCategoryModel(connection)
+            return CategoryModel.find().sort({ order: 1 }).lean()
+          }, 'categories')
+        ).filter(c => ALLOWED.has(c.slug))
       } catch {
         // Fall back to in-memory defaults if the write failed for some reason.
         res.json(INITIAL_CATEGORIES.map((c, idx) => ({ ...c, id: `seed-${idx + 1}` })))

@@ -5,7 +5,6 @@ export type HomeSection =
   | 'special_offers'
   | 'laptops'
   | 'bags'
-  | 'mice'
   | 'ram'
   | 'storage'
   | 'batteries'
@@ -65,14 +64,12 @@ export interface CategoryQuickAccess {
   sectionKey:
     | 'laptops'
     | 'bags'
-    | 'mice'
     | 'ram'
     | 'storage'
     | 'batteries'
     | 'chargers'
     | 'monitors'
     | 'keyboards'
-    | 'cables'
 }
 
 // Dashboard-managed category tile record (backend Category model).
@@ -81,14 +78,12 @@ export interface CategoryRecord {
   slug:
     | 'laptops'
     | 'bags'
-    | 'mice'
     | 'ram'
     | 'storage'
     | 'batteries'
     | 'chargers'
     | 'monitors'
     | 'keyboards'
-    | 'cables'
   name: string
   image: string | null
   order: number
@@ -112,14 +107,12 @@ export type Addon = {
 
 export type AccessoryHomeSection =
   | 'bags'
-  | 'mice'
   | 'ram'
   | 'storage'
   | 'batteries'
   | 'chargers'
   | 'monitors'
   | 'keyboards'
-  | 'cables'
   | null
 
 // Accessories (batteries, chargers, keyboards, screens, bags, cables...) have

@@ -15,7 +15,6 @@ import {
   Laptop,
 } from 'lucide-react'
 import { useCart } from '@/lib/cart-context'
-import { ThemeToggle } from '@/components/theme-toggle'
 import { api } from '@/lib/api'
 import type { Product } from '@/lib/types'
 
@@ -245,11 +244,8 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Right Section: Theme Toggle, Cart, and Price List Icon */}
+          {/* Right Section: Cart, and Price List Icon */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {/* Dark/Light mode toggle to the LEFT of the cart icon */}
-            <ThemeToggle className="hover:bg-surface-1" />
-
             {/* Cart Icon */}
             <button
               onClick={openCart}

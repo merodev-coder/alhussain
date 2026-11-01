@@ -20,14 +20,12 @@ import type { Accessory, HeroSlide, Product } from '@/lib/types'
 // products explicitly tagged homeSection: 'laptops'.
 const ACCESSORY_SECTIONS = [
   'bags',
-  'mice',
   'storage',
   'ram',
   'monitors',
   'batteries',
   'chargers',
   'keyboards',
-  'cables',
 ] as const
 
 type AccessorySectionKey = (typeof ACCESSORY_SECTIONS)[number]
@@ -35,14 +33,12 @@ type AccessorySectionKey = (typeof ACCESSORY_SECTIONS)[number]
 const SECTION_LABELS: Record<AccessorySectionKey | 'laptops', string> = {
   laptops: 'لابتوبات',
   bags: 'شنط',
-  mice: 'ماوسات',
   ram: 'رامات',
   storage: 'هاردات',
   batteries: 'بطاريات',
   chargers: 'شواحن',
   monitors: 'شاشات',
   keyboards: 'كيبوردات',
-  cables: 'كابلات الشواحن',
 }
 
 export default function HomeClient() {
@@ -144,14 +140,12 @@ export default function HomeClient() {
       },
       {
         bags: [],
-        mice: [],
         storage: [],
         ram: [],
         monitors: [],
         batteries: [],
         chargers: [],
         keyboards: [],
-        cables: [],
       }
     )
   }, [visibleAccessories])
@@ -249,15 +243,6 @@ export default function HomeClient() {
       />
 
       <ProductSection
-        id="section-mice"
-        title={SECTION_LABELS.mice}
-        sectionKey="mice"
-        categorySlug="mice"
-        products={sectionProducts.mice}
-        loading={productsLoading}
-      />
-
-      <ProductSection
         id="section-storage"
         title={SECTION_LABELS.storage}
         sectionKey="storage"
@@ -299,15 +284,6 @@ export default function HomeClient() {
         sectionKey="keyboards"
         categorySlug="keyboards"
         products={sectionProducts.keyboards}
-        loading={productsLoading}
-      />
-
-      <ProductSection
-        id="section-cables"
-        title={SECTION_LABELS.cables}
-        sectionKey="cables"
-        categorySlug="cables"
-        products={sectionProducts.cables}
         loading={productsLoading}
       />
 

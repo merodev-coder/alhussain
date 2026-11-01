@@ -6,14 +6,12 @@ import mongoose, { Schema } from 'mongoose';
 export const CATEGORY_SLUGS = [
     'laptops',
     'bags',
-    'mice',
     'ram',
     'storage',
     'batteries',
     'chargers',
     'monitors',
     'keyboards',
-    'cables',
 ];
 const CategorySchema = new Schema({
     slug: { type: String, required: true, enum: CATEGORY_SLUGS, unique: true },

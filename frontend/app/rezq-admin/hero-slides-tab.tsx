@@ -117,7 +117,7 @@ export default function HeroSlidesTab() {
       </div>
 
       {feedback && (
-        <div className="p-3 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 text-xs rounded-xl font-semibold border border-blue-200 dark:border-blue-800/50 flex items-center justify-between">
+        <div className="p-3 bg-blue-50 text-blue-700 text-xs rounded-xl font-semibold border border-blue-200 flex items-center justify-between">
           <span>{feedback}</span>
           <button onClick={() => setFeedback(null)} className="text-sm">×</button>
         </div>
@@ -143,7 +143,7 @@ export default function HeroSlidesTab() {
             <div
               key={slide.id}
               className={`bg-canvas border rounded-2xl p-4 sm:p-5 transition-all shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${
-                slide.isActive ? 'border-hairline' : 'border-dashed border-gray-300 dark:border-gray-700 opacity-60'
+                slide.isActive ? 'border-hairline' : 'border-dashed border-gray-300 opacity-60'
               }`}
             >
               {/* Left Info: Images thumbnail + Text */}
@@ -182,7 +182,7 @@ export default function HeroSlidesTab() {
                     {slide.subtitle || 'بدون وصف فرعي'}
                   </p>
                   <div className="flex items-center gap-3 mt-2 text-[11px] text-ink-muted">
-                    <span className="flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400">
+                    <span className="flex items-center gap-1 font-semibold text-blue-600 ">
                       زر: {slide.buttonText}
                     </span>
                     <span>•</span>
@@ -216,8 +216,8 @@ export default function HeroSlidesTab() {
                   onClick={() => handleToggleActive(slide)}
                   className={`p-2 rounded-lg transition-colors ${
                     slide.isActive
-                      ? 'bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-400'
-                      : 'bg-gray-100 text-gray-500 dark:bg-gray-800'
+                      ? 'bg-green-100 text-green-700 '
+                      : 'bg-gray-100 text-gray-500 '
                   }`}
                   title={slide.isActive ? 'تعطيل الشريحة' : 'تفعيل الشريحة'}
                 >
@@ -239,7 +239,7 @@ export default function HeroSlidesTab() {
                 {/* Delete */}
                 <button
                   onClick={() => handleDelete(slide.id)}
-                  className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-900/40 transition-colors"
+                  className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
                   title="حذف الشريحة"
                 >
                   <Trash2 className="w-4 h-4" />

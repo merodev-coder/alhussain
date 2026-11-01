@@ -18,7 +18,6 @@
 export type CatalogSection =
   | 'batteries'
   | 'chargers'
-  | 'cables'
   | 'keyboards'
   | 'monitors'
   | 'bags'
@@ -123,21 +122,6 @@ const CHARGERS: CatalogRow[] = [
   [98, 'charge samsung', 250],
   [192, 'charge targus dell @ car', 168],
   [97, 'charge toshiba', 250],
-]
-
-const CABLES: CatalogRow[] = [
-  [652, 'cable acer', 75],
-  [644, 'cable acer 65', 75],
-  [649, 'cable dell - hp 90', 75],
-  [650, 'cable dell 130', 150],
-  [643, 'cable dell new 65', 75],
-  [651, 'cable hp 200', 150],
-  [642, 'cable hp envy 65', 75],
-  [646, 'cable lenovo ideapad 65', 75],
-  [648, 'cable lenovo usb 135', 200],
-  [647, 'cable lenovo usb 65', 75],
-  [653, 'cable sony', 75],
-  [645, 'cable toshiba 65', 75],
 ]
 
 const KEYBOARDS: CatalogRow[] = [
@@ -276,7 +260,6 @@ function build(section: CatalogSection, rows: CatalogRow[]): CatalogItem[] {
 export const ACCESSORY_CATALOG: readonly CatalogItem[] = [
   ...build('batteries', BATTERIES),
   ...build('chargers', CHARGERS),
-  ...build('cables', CABLES),
   ...build('keyboards', KEYBOARDS),
   ...build('monitors', MONITORS),
   ...build('bags', BAGS),

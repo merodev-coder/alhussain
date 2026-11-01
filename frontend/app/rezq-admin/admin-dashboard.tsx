@@ -44,7 +44,6 @@ import PaymentsTab from './payments-tab'
 import SettingsTab from './settings-tab'
 import HeroSlidesTab from './hero-slides-tab'
 import CategoriesTab from './categories-tab'
-import { ThemeToggle } from '@/components/theme-toggle'
 import { Skeleton } from '@/components/ui/skeleton'
 import api from '@/lib/api'
 import { Sparkles } from 'lucide-react'
@@ -996,7 +995,6 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
             </h1>
           </div>
           <div className="flex items-center gap-3">
-            <ThemeToggle />
             <div className="w-8 h-8 rounded-full bg-brand-primary flex items-center justify-center">
               <span className="font-sans font-bold text-white text-xs">م</span>
             </div>

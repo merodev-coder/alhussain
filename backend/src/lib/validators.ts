@@ -109,14 +109,12 @@ export const addonInputSchema = z.object({
 
 export const accessoryHomeSectionSchema = z.enum([
   'bags',
-  'mice',
   'ram',
   'storage',
   'batteries',
   'chargers',
   'monitors',
   'keyboards',
-  'cables',
 ])
 
 export const accessoryInputSchema = z.object({
