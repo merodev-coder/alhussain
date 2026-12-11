@@ -44,6 +44,8 @@ import PaymentsTab from './payments-tab'
 import SettingsTab from './settings-tab'
 import HeroSlidesTab from './hero-slides-tab'
 import CategoriesTab from './categories-tab'
+import { DashboardTutorial } from './dashboard-tutorial'
+import { dashboardTutorials } from './dashboardTutorials'
 import { Skeleton } from '@/components/ui/skeleton'
 import api from '@/lib/api'
 import { Sparkles } from 'lucide-react'
@@ -92,19 +94,19 @@ const STATUS_META: Record<
 const STATUS_FLOW: OrderStatus[] = ['pending', 'confirmed', 'shipped', 'completed', 'declined']
 
 const NAV_ITEMS = [
-  { id: 'dashboard', label: 'الرئيسية', icon: LayoutDashboard },
-  { id: 'hero', label: 'سلايدر الرئيسية', icon: Sparkles },
-  { id: 'categories', label: 'فئات الرئيسية', icon: LayoutGrid },
-  { id: 'payments', label: 'مراجعة الدفع', icon: CreditCard },
-  { id: 'orders', label: 'الطلبات', icon: ShoppingBag },
-  { id: 'products', label: 'المنتجات', icon: Package },
-  { id: 'addons', label: 'الإضافات', icon: PlusCircle },
-  { id: 'accessories', label: 'الإكسسوارات', icon: Headphones },
-  { id: 'inventory', label: 'الجرد والمخزون', icon: Boxes },
-  { id: 'shipping', label: 'الشحن والمحافظات', icon: Truck },
-  { id: 'pricelist', label: 'قائمة الأسعار', icon: FileText },
-  { id: 'settings', label: 'الإعدادات', icon: Settings },
-]
+  { id: 'dashboard', label: 'الرئيسية', icon: LayoutDashboard, tutorialUrl: dashboardTutorials.home },
+  { id: 'hero', label: 'سلايدر الرئيسية', icon: Sparkles, tutorialUrl: dashboardTutorials.sliders },
+  { id: 'categories', label: 'فئات الرئيسية', icon: LayoutGrid, tutorialUrl: dashboardTutorials.categories },
+  { id: 'payments', label: 'مراجعة الدفع', icon: CreditCard, tutorialUrl: dashboardTutorials.paymentReview },
+  { id: 'orders', label: 'الطلبات', icon: ShoppingBag, tutorialUrl: dashboardTutorials.orders },
+  { id: 'products', label: 'المنتجات', icon: Package, tutorialUrl: dashboardTutorials.products },
+  { id: 'addons', label: 'الإضافات', icon: PlusCircle, tutorialUrl: dashboardTutorials.addons },
+  { id: 'accessories', label: 'الإكسسوارات', icon: Headphones, tutorialUrl: dashboardTutorials.accessories },
+  { id: 'inventory', label: 'الجرد والمخزون', icon: Boxes, tutorialUrl: dashboardTutorials.inventory },
+  { id: 'shipping', label: 'الشحن والمحافظات', icon: Truck, tutorialUrl: dashboardTutorials.shipping },
+  { id: 'pricelist', label: 'قائمة الأسعار', icon: FileText, tutorialUrl: dashboardTutorials.priceList },
+  { id: 'settings', label: 'الإعدادات', icon: Settings, tutorialUrl: dashboardTutorials.settings },
+] as const
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -871,21 +873,9 @@ function DashboardTab() {
 
 export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const router = useRouter()
-  const [activeTab, setActiveTab] = useState<
-    | 'dashboard'
-    | 'hero'
-    | 'categories'
-    | 'payments'
-    | 'orders'
-    | 'products'
-    | 'addons'
-    | 'accessories'
-    | 'inventory'
-    | 'shipping'
-    | 'pricelist'
-    | 'settings'
-  >('dashboard')
+  const [activeTab, setActiveTab] = useState<(typeof NAV_ITEMS)[number]['id']>('dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const currentPage = NAV_ITEMS.find(item => item.id === activeTab)
 
   const handleLogout = async () => {
     try {
@@ -924,7 +914,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
             <button
               key={item.id}
               onClick={() => {
-                setActiveTab(item.id as typeof activeTab)
+                setActiveTab(item.id)
                 setSidebarOpen(false)
               }}
               className={cn(
@@ -981,20 +971,27 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
       {/* Main area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Topbar */}
-        <header className="h-14 border-b border-hairline bg-canvas flex items-center justify-between px-4 sm:px-6 shrink-0">
-          <div className="flex items-center gap-3">
+        <header className="min-h-14 border-b border-hairline bg-canvas flex items-center justify-between gap-2 px-3 py-2 sm:px-6 shrink-0">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-full hover:bg-surface-1 transition-colors"
+              className="lg:hidden shrink-0 p-2 rounded-full hover:bg-surface-1 transition-colors"
               aria-label="القائمة"
             >
               <Menu className="w-5 h-5 text-ink" />
             </button>
             <h1 className="font-sans font-bold text-ink text-base">
-              {NAV_ITEMS.find(n => n.id === activeTab)?.label ?? 'الإدارة'}
+              {currentPage?.label ?? 'الإدارة'}
             </h1>
+            {currentPage && (
+              <DashboardTutorial
+                key={currentPage.id}
+                url={currentPage.tutorialUrl}
+                pageTitle={currentPage.label}
+              />
+            )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-brand-primary flex items-center justify-center">
               <span className="font-sans font-bold text-white text-xs">م</span>
             </div>
