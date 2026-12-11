@@ -1,6 +1,8 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Cairo, Tajawal } from 'next/font/google'
+import { ThemeProvider } from '@/components/theme-provider'
+import { storefrontThemeScript } from '@/lib/store-theme'
 import './globals.css'
 
 const cairo = Cairo({
@@ -55,6 +57,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning className={`${cairo.variable} ${tajawal.variable} bg-canvas`}>
+      <head><script dangerouslySetInnerHTML={{ __html: storefrontThemeScript }} /></head>
       <body className="antialiased font-body text-ink">
         <a
           href="#main-content"
@@ -62,7 +65,7 @@ export default function RootLayout({
         >
           تخطي إلى المحتوى
         </a>
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

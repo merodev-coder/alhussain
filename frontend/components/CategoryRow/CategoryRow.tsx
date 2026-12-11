@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import Image from '@/components/catalog-image'
 import {
+  ArrowLeft,
   Laptop,
   Briefcase,
   MemoryStick,
@@ -14,23 +15,10 @@ import {
   Keyboard,
   type LucideIcon,
 } from 'lucide-react'
-import type { CategoryQuickAccess, CategoryRecord } from '@/lib/types'
+import type { CategoryRecord } from '@/lib/types'
 import { getCategoryHref } from '@/lib/category-routes'
 import { api } from '@/lib/api'
 import { StaggerGroup, StaggerItem } from '@/components/home/stagger'
-
-// Icon fallback shown until the admin uploads a real photo for a category
-// from the dashboard (Categories tab).
-export const DEFAULT_CATEGORIES: CategoryQuickAccess[] = [
-  { id: 'laptops', name: 'لابتوبات', slug: 'laptops', sectionKey: 'laptops', icon: Laptop },
-  { id: 'bags', name: 'شنط', slug: 'bags', sectionKey: 'bags', icon: Briefcase },
-  { id: 'ram', name: 'رامات', slug: 'ram', sectionKey: 'ram', icon: MemoryStick },
-  { id: 'storage', name: 'هاردات', slug: 'storage', sectionKey: 'storage', icon: HardDrive },
-  { id: 'batteries', name: 'بطاريات', slug: 'batteries', sectionKey: 'batteries', icon: BatteryCharging },
-  { id: 'chargers', name: 'شواحن', slug: 'chargers', sectionKey: 'chargers', icon: Plug },
-  { id: 'monitors', name: 'شاشات', slug: 'monitors', sectionKey: 'monitors', icon: Monitor },
-  { id: 'keyboards', name: 'كيبوردات', slug: 'keyboards', sectionKey: 'keyboards', icon: Keyboard },
-]
 
 const ICON_BY_SLUG: Record<string, LucideIcon> = {
   laptops: Laptop,
@@ -43,65 +31,64 @@ const ICON_BY_SLUG: Record<string, LucideIcon> = {
   keyboards: Keyboard,
 }
 
-export default function CategoryRow() {
+export default function CategoryRow({ counts, photos }: {
+  counts: Partial<Record<CategoryRecord['slug'], number>>
+  photos: Partial<Record<CategoryRecord['slug'], string>>
+}) {
   const [records, setRecords] = useState<CategoryRecord[] | null>(null)
 
+  const [failed, setFailed] = useState(false)
+
   useEffect(() => {
+    let active = true
     api
       .get_categories()
-      .then(data => setRecords(Array.isArray(data) ? data : []))
-      .catch(() => setRecords([]))
+      .then(data => { if (active) setRecords(Array.isArray(data) ? data : []) })
+      .catch(() => {
+        if (!active) return
+        setFailed(true)
+        setRecords([])
+      })
+    return () => { active = false }
   }, [])
 
-  // While loading (or if the request failed), fall back to the default
-  // name/icon set with no photo yet, so the row never disappears.
-  const categories: CategoryRecord[] =
-    records && records.length > 0
-      ? [...records].sort((a, b) => a.order - b.order)
-      : DEFAULT_CATEGORIES.map((c, idx) => ({ id: c.id, slug: c.slug as CategoryRecord['slug'], name: c.name, image: null, order: idx + 1 }))
+  const categories = records ? [...records].sort((a, b) => a.order - b.order) : null
 
   return (
-    <section className="w-full py-6 sm:py-10" aria-label="تصفح الأقسام">
+    <section className="store-section category-section" aria-labelledby="category-title">
       <div className="page-frame">
-        <div className="section-heading"><h2>تصفح الأقسام</h2></div>
-        <StaggerGroup
-          className="grid grid-cols-4 gap-3 sm:grid-cols-4 sm:gap-5 md:grid-cols-8 md:gap-4 lg:gap-6"
-          staggerDelay={0.06}
-          animateOnMount
-        >
-          {categories.map(category => {
-            const Icon = ICON_BY_SLUG[category.slug] || Laptop
-            return (
-              <StaggerItem key={category.id}>
-                <Link
-                  href={getCategoryHref(category.slug)}
-                  className="group flex w-full flex-col items-center"
-                >
-                  <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-surface-1 border border-hairline transition-colors duration-200 group-hover:border-brand-primary">
-                    {category.image ? (
-                      <Image
-                        src={category.image}
-                        alt=""
-                        fill
-                        sizes="(max-width: 640px) 25vw, (max-width: 768px) 22vw, 12vw"
-                        className="object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-110"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="flex size-12 sm:size-14 lg:size-16 items-center justify-center rounded-lg text-brand-primary transition-colors duration-200 group-hover:bg-surface-2">
-                          <Icon aria-hidden="true" strokeWidth={1.7} className="size-6 sm:size-7 lg:size-8" />
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <span className="mt-2 sm:mt-3 font-sans text-[11px] sm:text-sm font-bold text-ink text-center leading-snug transition-colors duration-300 group-hover:text-brand-primary">
-                    {category.name}
-                  </span>
-                </Link>
-              </StaggerItem>
-            )
-          })}
-        </StaggerGroup>
+        <div className="section-heading"><h2 id="category-title">تصفح الأقسام</h2></div>
+        {records === null ? (
+          <div className="category-grid" role="status" aria-label="جارٍ تحميل الأقسام">
+            {Array.from({ length: 4 }, (_, index) => <div key={index} className="category-tile store-skeleton" />)}
+          </div>
+        ) : !categories?.length ? (
+          <p className="store-empty">{failed ? 'تعذّر تحميل الأقسام حاليًا.' : 'لا توجد أقسام متاحة حاليًا.'}</p>
+        ) : (
+          <StaggerGroup className="category-grid" staggerDelay={0.07} amount={0.08}>
+            {categories.map(category => {
+              const Icon = ICON_BY_SLUG[category.slug] || Laptop
+              const count = counts[category.slug]
+              const photo = category.image || photos[category.slug]
+              return (
+                <StaggerItem key={category.id}>
+                  <Link href={getCategoryHref(category.slug)} className="category-tile">
+                    <div className="category-copy">
+                      <h3>{category.name}</h3>
+                      {count !== undefined && <span>عدد المنتجات: {count.toLocaleString('ar-EG')}</span>}
+                      <span className="category-arrow" aria-hidden="true"><ArrowLeft size={16} /></span>
+                    </div>
+                    <div className="category-art" aria-hidden="true">
+                      {photo ? (
+                        <Image src={photo} alt="" fill sizes="(max-width: 480px) 130px, 170px" className="object-contain p-1" />
+                      ) : <Icon size={48} strokeWidth={1.35} />}
+                    </div>
+                  </Link>
+                </StaggerItem>
+              )
+            })}
+          </StaggerGroup>
+        )}
       </div>
     </section>
   )

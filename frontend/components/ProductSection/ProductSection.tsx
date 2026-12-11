@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import type { Accessory, Product } from '@/lib/types'
 import { getCategoryHref } from '@/lib/category-routes'
-import ProductCard from './ProductCard'
+import ProductCard from '@/components/product-card'
 import ProductCardSkeleton from './ProductCardSkeleton'
 import Reveal from '@/components/home/reveal'
+import { StaggerGroup, StaggerItem } from '@/components/home/stagger'
 
 interface ProductSectionProps {
   id: string
@@ -23,6 +24,7 @@ interface ProductSectionProps {
   categorySlug?: string
   products: (Product | Accessory)[]
   loading?: boolean
+  controls?: React.ReactNode
 }
 
 // Home-page rows are a fixed, NON-scrolling grid showing only the first few
@@ -39,6 +41,7 @@ export default function ProductSection({
   categorySlug,
   products,
   loading = false,
+  controls,
 }: ProductSectionProps) {
   // While the initial fetch is in flight, show a skeleton placeholder — never mock data.
   // Once loaded, a section with 0 products is hidden entirely.
@@ -48,18 +51,16 @@ export default function ProductSection({
 
   const viewAllLink = getCategoryHref(categorySlug || sectionKey)
   const visibleProducts = products.slice(0, MAX_VISIBLE)
-  const hasMore = products.length > MAX_VISIBLE
 
   return (
-    <section id={id} className="w-full py-7 sm:py-11 scroll-mt-36">
+    <section id={id} className="store-section w-full scroll-mt-36">
       <div className="page-frame">
         {/* Section header */}
         <Reveal className="section-heading">
           <div>
-            <h2 className="font-sans font-extrabold text-xl sm:text-2xl lg:text-3xl text-ink tracking-tight">
+            <h2 className="font-sans font-extrabold text-ink">
               {title}
             </h2>
-            <div className="h-1 w-14 rounded-full bg-brand-primary mt-2" />
           </div>
 
           {!loading && visibleProducts.length > 0 && (
@@ -72,6 +73,7 @@ export default function ProductSection({
             </Link>
           )}
         </Reveal>
+        {controls}
 
         {loading ? (
           <div className={GRID_CLASSES}>
@@ -80,13 +82,11 @@ export default function ProductSection({
             ))}
           </div>
         ) : (
-          <Reveal amount={0.08}>
-            <div className={GRID_CLASSES}>
-              {visibleProducts.map(product => (
-                <ProductCard key={`${sectionKey}-${product.id}`} product={product} />
-              ))}
-            </div>
-          </Reveal>
+          <StaggerGroup className={GRID_CLASSES} amount={0.08} staggerDelay={0.07}>
+            {visibleProducts.map(product => (
+              <StaggerItem className="min-w-0" key={product.id}><ProductCard product={product} /></StaggerItem>
+            ))}
+          </StaggerGroup>
         )}
       </div>
     </section>

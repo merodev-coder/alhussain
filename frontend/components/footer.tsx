@@ -7,8 +7,16 @@ import { Phone, MapPin, Mail, ArrowUp, ShieldCheck, ArrowLeft } from 'lucide-rea
 const QUICK_LINKS = [
   { href: '/', label: 'الرئيسية' },
   { href: '/laptops', label: 'اللابتوبات' },
+  { href: '/accessories', label: 'الإكسسوارات' },
   { href: '/pricelist', label: 'قائمة الأسعار' },
   { href: '/about', label: 'من نحن' },
+]
+
+const CATEGORY_LINKS = [
+  { href: '/category/bags', label: 'الشنط والحقائب' },
+  { href: '/category/monitors', label: 'الشاشات' },
+  { href: '/category/chargers', label: 'الشواحن' },
+  { href: '/category/storage', label: 'وحدات التخزين' },
 ]
 
 const WHATSAPP_ICON_PATH =
@@ -16,34 +24,17 @@ const WHATSAPP_ICON_PATH =
 
 function scrollToTop() {
   if (typeof window !== 'undefined') {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
 }
 
 export default function Footer() {
   return (
-    <footer className="footer-root relative overflow-hidden bg-inverse-canvas text-white">
-      {/* Angled top edge matching the hero / trust section geometry */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-8 sm:h-12 bg-canvas"
-        style={{ clipPath: 'polygon(0 0, 100% 0, 100% 0, 0 100%)' }}
-      />
-
-      {/* Ambient glow blobs */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.05]"
-        style={{
-          backgroundImage:
-            'repeating-linear-gradient(115deg, #ffffff 0px, #ffffff 1px, transparent 1px, transparent 46px)',
-        }}
-      />
-
+    <footer className="footer-root store-footer relative overflow-hidden bg-inverse-canvas text-white">
       {/* CTA band */}
       <div className="relative border-b border-white/10">
         <div className="page-frame py-8 sm:py-10">
-          <div className="footer-cta flex flex-col sm:flex-row items-center justify-between gap-5 rounded-xl border border-white/15 bg-white/5 px-6 py-6 sm:px-10 sm:py-8">
+          <div className="footer-cta flex flex-col sm:flex-row items-center justify-between gap-5 rounded-3xl border border-white/15 bg-white/5 px-6 py-6 sm:px-10 sm:py-8">
             <div className="text-center sm:text-right">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-primary/15 text-[#8ee5d2] border border-white/15 text-xs font-bold mb-3">
                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -67,7 +58,7 @@ export default function Footer() {
       </div>
 
       <div className="relative page-frame py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.2fr_.85fr_.9fr_1.05fr] lg:gap-10">
           {/* Brand */}
           <div className="flex flex-col gap-4">
               <BrandLogo darkSurface className="w-48 max-w-full" />
@@ -121,6 +112,15 @@ export default function Footer() {
             </ul>
           </div>
 
+          <nav aria-label="أقسام المنتجات">
+            <h3 className="mb-5 font-sans font-bold text-white">أقسام المنتجات</h3>
+            <ul className="space-y-2">
+              {CATEGORY_LINKS.map(link => (
+                <li key={link.href}><Link href={link.href} className="text-sm text-white/75 hover:text-white">{link.label}</Link></li>
+              ))}
+            </ul>
+          </nav>
+
           {/* Contact */}
           <div>
             <h3 className="font-sans font-bold text-white mb-4 relative inline-block">
@@ -130,7 +130,7 @@ export default function Footer() {
             <ul className="space-y-3 mt-3">
               <li className="flex items-start gap-2">
                 <Phone className="w-4 h-4 text-brand-primary mt-0.5 shrink-0" />
-                <span className="font-body text-sm text-white/75">01060169569</span>
+                <a href="tel:+201060169569" dir="ltr" className="font-body text-sm text-white/75 hover:text-white">01060169569</a>
               </li>
               <li className="flex items-start gap-2">
                 <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#25D366] mt-0.5 shrink-0 fill-[#25D366]" xmlns="http://www.w3.org/2000/svg">
@@ -145,7 +145,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2">
                 <Mail className="w-4 h-4 text-brand-primary mt-0.5 shrink-0" />
-                <span className="font-body text-sm text-white/75">elhusseinlaptop@gmail.com</span>
+                <a href="mailto:elhusseinlaptop@gmail.com" className="min-w-0 break-all font-body text-sm text-white/75 hover:text-white">elhusseinlaptop@gmail.com</a>
               </li>
             </ul>
           </div>
@@ -158,17 +158,17 @@ export default function Footer() {
           <p className="font-body text-xs text-white/40">
             استيراد أجهزة لاب توب أصلية بأفضل الأسعار
           </p>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="العودة لأعلى الصفحة"
+            className="footer-top-button grid size-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+          >
+            <ArrowUp className="size-5" aria-hidden="true" />
+          </button>
         </div>
       </div>
 
-      {/* Back to top */}
-      <button
-        onClick={scrollToTop}
-        aria-label="العودة لأعلى الصفحة"
-        className="footer-top-btn group absolute bottom-6 left-6 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-brand-primary text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:brightness-110 active:scale-95"
-      >
-        <ArrowUp className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5" />
-      </button>
     </footer>
   )
 }

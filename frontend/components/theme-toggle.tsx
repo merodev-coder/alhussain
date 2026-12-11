@@ -5,10 +5,10 @@ import { Sun, Moon } from 'lucide-react'
 import { useTheme } from './theme-provider'
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, setTheme, resolvedTheme } = useTheme()
+  const { setTheme } = useTheme()
 
   const toggleTheme = () => {
-    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
+    setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark')
   }
 
   return (
@@ -19,11 +19,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       }`}
       aria-label="تغيير المظهر"
     >
-      {resolvedTheme === 'dark' ? (
-        <Moon className="w-5 h-5 text-brand-primary" />
-      ) : (
-        <Sun className="w-5 h-5 text-brand-primary" />
-      )}
+      <Moon aria-hidden="true" className="theme-icon-dark size-5 text-brand-primary" />
+      <Sun aria-hidden="true" className="theme-icon-light size-5 text-brand-primary" />
     </button>
   )
 }

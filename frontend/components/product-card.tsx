@@ -1,138 +1,86 @@
 'use client'
 
 import Link from 'next/link'
-import Image from '@/components/catalog-image'
 import { useState } from 'react'
-import { ShoppingCart, Cpu, MemoryStick, HardDrive, Zap, Eye } from 'lucide-react'
-import { useCart } from '@/lib/cart-context'
-import type { Product } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowLeft, Cpu, Eye, HardDrive, MemoryStick, PackageSearch, ShoppingCart } from 'lucide-react'
 import dynamic from 'next/dynamic'
+import Image from '@/components/catalog-image'
+import { useCart } from '@/lib/cart-context'
+import { feedbackSpring } from '@/lib/motion-presets'
+import type { Accessory, Product } from '@/lib/types'
+import { cn } from '@/lib/utils'
 
 const QuickViewModal = dynamic(() => import('@/components/product-quick-view'))
 
-type Props = {
-  product: Product
-  className?: string
+const STOCK_LABELS = {
+  in_stock: 'متوفر',
+  limited: 'كمية محدودة',
+  out_of_stock: 'غير متوفر حاليًا',
 }
 
-const STOCK_STYLES: Record<Product['stockStatus'], { label: string; dot: string; text: string }> = {
-  in_stock: { label: 'متوفر', dot: 'bg-emerald-500', text: 'text-emerald-700' },
-  limited: { label: 'كمية محدودة', dot: 'bg-amber-500', text: 'text-amber-700' },
-  out_of_stock: { label: 'غير متوفر', dot: 'bg-red-500', text: 'text-red-600' },
-}
-
-export default function ProductCard({ product, className }: Props) {
-  const { addItem } = useCart()
+export default function ProductCard({ product, className }: { product: Product | Accessory; className?: string }) {
+  const { addItem, addAccessory } = useCart()
   const [quickViewOpen, setQuickViewOpen] = useState(false)
-  const stock = STOCK_STYLES[product.stockStatus]
-  const isOutOfStock = product.stockStatus === 'out_of_stock'
+  const reduceMotion = useReducedMotion()
+  const laptop = 'cpu' in product ? product : null
+  const href = laptop ? `/laptops/${laptop.id}` : null
+  const stock = laptop?.stockStatus
+  const badge = laptop?.badge || laptop?.discountBadge
+  const specs = laptop ? [
+    { icon: Cpu, text: laptop.specs?.cpu || laptop.cpu },
+    { icon: MemoryStick, text: laptop.specs?.ram || laptop.ram },
+    { icon: HardDrive, text: laptop.specs?.storage || laptop.storage },
+  ].filter(spec => spec.text) : []
 
-  const specChips = [
-    product.cpu ? { icon: Cpu, label: product.cpu.split(' ').slice(0, 3).join(' ') } : null,
-    product.ram ? { icon: MemoryStick, label: product.ram } : null,
-    product.storage ? { icon: HardDrive, label: product.storage } : null,
-  ].filter(Boolean) as { icon: typeof Cpu; label: string }[]
+  const title = <bdi>{product.name}</bdi>
+  const photo = product.photos?.[0] ? (
+    <Image src={product.photos[0]} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 270px" className="object-contain p-3 sm:p-5" />
+  ) : <PackageSearch size={36} strokeWidth={1.4} aria-hidden="true" />
 
   return (
-    <div
-      className={cn(
-        'catalog-card group relative flex min-w-0 flex-col overflow-hidden border border-hairline bg-canvas',
-        className
-      )}
-    >
-      {/* Image */}
-      <Link href={`/laptops/${product.id}`} className="relative block aspect-[4/3] overflow-hidden bg-surface-1">
-        <Image
-          src={product.photos[0]}
-          alt={product.name}
-          fill
-          sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
-          className="object-contain p-2 sm:p-4 transition-transform duration-500 group-hover:scale-105"
-        />
-
-        {/* Badges */}
-        <div className="absolute top-3 start-3 z-10 flex flex-col gap-1">
-          {product.discountBadge && (
-            <span className="inline-block rounded-md bg-brand-accent px-2 py-0.5 font-sans text-xs font-bold text-white shadow-sm">
-              {product.discountBadge}
-            </span>
-          )}
-        </div>
-
-        {product.stockStatus === 'limited' && (
-          <span className="absolute bottom-2.5 start-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-900 shadow-sm">
-            <Zap className="h-3 w-3" />
-            كمية محدودة
-          </span>
-        )}
-        {isOutOfStock && (
-          <span className="absolute bottom-2.5 start-2.5 z-10 rounded-full bg-inverse-canvas/85 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
-            غير متوفر حالياً
-          </span>
-        )}
-      </Link>
-        {/* Quick view — top right, revealed on hover (always visible on touch) */}
-        <button
-          onClick={e => {
-            e.preventDefault()
-            e.stopPropagation()
-            setQuickViewOpen(true)
-          }}
-          aria-label="عرض سريع"
-          title="عرض سريع"
-          className="absolute top-3 end-3 z-20 flex size-9 items-center justify-center rounded-full bg-canvas/95 text-ink opacity-100 shadow-sm transition-all hover:bg-brand-primary hover:text-white sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-        >
-          <Eye className="h-4 w-4" />
+    <article className={cn('catalog-card premium-product group relative flex h-full min-w-0 flex-col', className)}>
+      <div className="product-media">
+        {href ? <Link href={href} tabIndex={-1} aria-hidden="true" className="product-photo">{photo}</Link>
+          : <button type="button" aria-label={'عرض تفاصيل ' + product.name} tabIndex={-1} onClick={() => setQuickViewOpen(true)} className="product-photo">{photo}</button>}
+        {badge && <span className="product-badge">{badge}</span>}
+        <button type="button" aria-label={'عرض سريع: ' + product.name} className="product-quick" onClick={() => setQuickViewOpen(true)}>
+          <Eye size={18} aria-hidden="true" />
         </button>
-
-
-      {/* Content */}
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-2.5 sm:p-4">
-        <Link href={`/laptops/${product.id}`}>
-          <h3 className="min-h-[2.6em] font-sans text-sm font-bold leading-snug text-ink line-clamp-2 transition-colors hover:text-brand-primary sm:text-base">
-            <bdi>{product.name}</bdi>
-          </h3>
-        </Link>
-
-        {specChips.length > 0 && (
-          <div className="flex flex-wrap gap-1.5" dir="ltr">
-            {specChips.map((chip, idx) => (
-              <span
-                key={idx}
-                className="inline-flex items-center gap-1 rounded-full bg-surface-1 px-2 py-1 text-[10px] font-medium text-ink-muted sm:text-[11px]"
-              >
-                <chip.icon className="h-3 w-3 shrink-0" />
-                <span className="max-w-[100px] truncate">{chip.label}</span>
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-          <div className="flex flex-col gap-1">
-            <span className="font-sans text-sm font-extrabold tabular-nums text-ink sm:text-xl">
-              {product.price.toLocaleString('ar-EG')}
-              <span className="ms-1 font-body text-xs font-medium text-ink-muted">ج.م</span>
-            </span>
-            <span className={cn('flex items-center gap-1.5 font-body text-[11px] font-medium', stock.text)}>
-              <span className={cn('h-1.5 w-1.5 rounded-full', stock.dot)} />
-              {stock.label}
-            </span>
-          </div>
-
-          <button
-            onClick={() => addItem(product)}
-            disabled={isOutOfStock}
-            className="flex shrink-0 items-center gap-1.5 min-h-10 rounded-lg bg-brand-primary px-2.5 py-2 sm:px-4 font-sans text-xs font-bold text-white transition-transform active:scale-95 hover:bg-brand-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <ShoppingCart className="h-3.5 w-3.5" />
-            أضف
-          </button>
-        </div>
       </div>
 
+      <div className="product-card-body">
+        {'category' in product && product.category && <span className="product-meta">{product.category}</span>}
+        {laptop?.model && laptop.model !== product.name && <span className="product-meta"><bdi>{laptop.model}</bdi></span>}
+        <h3>{href ? <Link href={href}>{title}</Link> : <button type="button" onClick={() => setQuickViewOpen(true)}>{title}</button>}</h3>
+        {specs.length > 0 && (
+          <ul className="product-specs">
+            {specs.map(({ icon: Icon, text }) => <li key={text}><Icon size={13} aria-hidden="true" /><bdi>{text}</bdi></li>)}
+          </ul>
+        )}
+        {!laptop && product.description && <p className="line-clamp-2 text-sm text-ink-muted">{product.description}</p>}
+        <div className="product-card-bottom">
+          <div>
+            <div className="product-price">{product.price.toLocaleString('ar-EG')} <span>ج.م</span></div>
+            {stock && <span className="product-stock" data-stock={stock}>{STOCK_LABELS[stock]}</span>}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <motion.button
+              type="button"
+              className="store-action product-add"
+              disabled={stock === 'out_of_stock'}
+              whileTap={reduceMotion ? undefined : { scale: 0.95 }}
+              transition={feedbackSpring}
+              aria-label={'أضف للسلة: ' + product.name}
+              onClick={() => { if ('cpu' in product) addItem(product); else addAccessory(product) }}
+            >
+              <ShoppingCart size={16} aria-hidden="true" /> أضف
+            </motion.button>
+            {href && <Link aria-label={'عرض تفاصيل ' + product.name} href={href} className="product-details"><ArrowLeft size={16} aria-hidden="true" /></Link>}
+          </div>
+        </div>
+      </div>
       {quickViewOpen && <QuickViewModal product={product} open={quickViewOpen} onOpenChange={setQuickViewOpen} />}
-    </div>
+    </article>
   )
 }

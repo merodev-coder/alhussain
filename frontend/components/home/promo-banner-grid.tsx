@@ -8,45 +8,33 @@ type PromoTile = {
   src: string
   alt: string
   href: string
-  area: string
 }
 
-// Four promo banners shown right under "وصل حديثاً", laid out the same way
-// as the reference: two small tiles stacked on the far side, one tall
-// tile next to them, and one large wide tile spanning the rest.
 const TILES: PromoTile[] = [
-  { src: '/promo/banners/printers-projector.png', alt: 'الطابعات والبروجيكتر', href: '/category/monitors', area: 'top-left' },
-  { src: '/promo/banners/sound-system.png', alt: 'ساوند سيستم', href: '/category/monitors', area: 'bottom-left' },
-  { src: '/promo/banners/storage-space.webp', alt: 'مساحة تكفي كل احتياجاتك', href: '/category/storage', area: 'middle' },
-  { src: '/promo/banners/build-your-pc.png', alt: 'جمّع جهاز أحلامك', href: '/laptops', area: 'wide' },
+  { src: '/promo/banners/printers-projector.png', alt: 'الطابعات والبروجيكتر', href: '/category/monitors' },
+  { src: '/promo/banners/sound-system.png', alt: 'ساوند سيستم', href: '/category/monitors' },
+  { src: '/promo/banners/storage-space.webp', alt: 'مساحة تكفي كل احتياجاتك', href: '/category/storage' },
+  { src: '/promo/banners/build-your-pc.png', alt: 'جمّع جهاز أحلامك', href: '/laptops' },
 ]
 
 export default function PromoBannerGrid() {
   return (
     <Reveal direction="scale" className="w-full py-8 sm:py-10">
       <div className="page-frame">
-        <div
-          className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-[420px] lg:grid-cols-[1fr_1fr_2fr] lg:grid-rows-2"
-          style={{
-            gridTemplateAreas: `"top-left middle wide" "bottom-left middle wide"`,
-          }}
-        >
+        <div className="store-promos">
           {TILES.map(tile => (
             <Link
               key={tile.src}
               href={tile.href}
-              className="group relative overflow-hidden rounded-2xl shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-              style={{ gridArea: tile.area }}
+              className="store-promo"
             >
-              <div className="relative h-full min-h-[160px] w-full lg:min-h-0">
                 <Image
                   src={tile.src}
                   alt={tile.alt}
                   fill
                   sizes="(max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="object-contain"
                 />
-              </div>
             </Link>
           ))}
         </div>

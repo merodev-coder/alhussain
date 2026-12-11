@@ -5,9 +5,10 @@ import Image from '@/components/catalog-image'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { panelTransition } from '@/lib/motion-presets'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import Link from 'next/link'
+import StoreBreadcrumbs from '@/components/store-breadcrumbs'
+import ProductCard from '@/components/product-card'
 import useSWR from 'swr'
-import { ChevronRight, Minus, Plus, ShoppingCart, CheckCircle, PackagePlus } from 'lucide-react'
+import { Minus, Plus, ShoppingCart, CheckCircle, PackagePlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/lib/cart-context'
 import { fetcher } from '@/lib/fetcher'
@@ -109,19 +110,12 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
 
   return (
     <div className="page-frame py-5 sm:py-9">
-      {/* Breadcrumb */}
-      <nav className="flex flex-wrap items-center gap-1 text-sm text-ink-muted mb-6">
-        <Link href="/" className="hover:text-brand-primary transition-colors">الرئيسية</Link>
-        <ChevronRight className="w-4 h-4 rtl:rotate-180" />
-        <Link href="/laptops" className="hover:text-brand-primary transition-colors">اللابتوبات</Link>
-        <ChevronRight className="w-4 h-4 rtl:rotate-180" />
-        <span className="text-ink truncate max-w-[200px]">{product.name}</span>
-      </nav>
+      <StoreBreadcrumbs current={product.name} parent={{ href: '/laptops', label: 'اللابتوبات' }} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
         {/* Gallery */}
         <div className="min-w-0 flex flex-col gap-3 lg:sticky lg:top-32 lg:self-start">
-          <div className="group relative isolate aspect-[4/3] overflow-hidden rounded-xl border border-hairline bg-surface-1">
+          <div className="group relative isolate aspect-[4/3] overflow-hidden store-panel product-gallery">
             <AnimatePresence initial={false}>
               <motion.div key={photos[activePhoto]} initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduceMotion ? undefined : { opacity: 0 }} transition={panelTransition} className="absolute inset-0">
                 <Image src={photos[activePhoto]} alt={product.name} fill sizes="(max-width: 1023px) 96vw, 48vw" className="object-contain p-3 transition-transform duration-300 motion-safe:group-hover:scale-105 sm:p-6" />
@@ -153,7 +147,7 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
         </div>
 
         {/* Info */}
-        <div className="min-w-0 flex flex-col gap-5">
+        <div className="min-w-0 flex flex-col gap-5 store-panel p-4 sm:p-7">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className={cn('text-xs font-body font-medium px-3 py-1 rounded-full', stock.className)}>
@@ -170,13 +164,13 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
             </h1>
           </div>
 
-          <div className="text-3xl font-sans font-extrabold text-ink">
+          <div className="product-detail-price font-sans font-extrabold text-brand-primary">
             {product.price.toLocaleString('ar-EG')}{' '}
             <span className="text-lg font-body font-normal text-ink-muted">ج.م</span>
           </div>
 
           {/* Specs table */}
-          <div className="bg-surface-1 rounded-[20px] overflow-hidden">
+          <div className="store-panel overflow-hidden">
             <table className="w-full">
               <tbody>
                 {[
@@ -188,7 +182,7 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
                 ].filter(spec => spec.value).map((spec, i) => (
                   <tr key={spec.label} className={cn('border-b border-hairline last:border-b-0', i % 2 === 0 ? 'bg-canvas' : 'bg-surface-1')}>
                     <td className="px-4 py-3 font-body text-sm font-semibold text-ink-muted w-1/3">{spec.label}</td>
-                    <td className="px-4 py-3 font-body text-sm text-ink">{spec.value}</td>
+                    <td className="px-4 py-3 font-body text-sm text-ink"><bdi>{spec.value}</bdi></td>
                   </tr>
                 ))}
               </tbody>
@@ -315,7 +309,7 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
 
       {/* Suggested Addons Popup Dialog */}
       <Dialog open={showPopupModal} onOpenChange={setShowPopupModal}>
-        <DialogContent dir="rtl" className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-4 sm:max-w-md sm:p-6">
+        <DialogContent dir="rtl" className="store-overlay max-h-[calc(100dvh-2rem)] overflow-y-auto p-4 sm:max-w-md sm:p-6">
             <div className="flex items-center justify-between pb-3 border-b border-hairline">
               <div className="flex items-center gap-2">
                 <PackagePlus className="w-5 h-5 text-brand-primary" />
@@ -378,36 +372,13 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
       <section className="mt-16">
         <div className="section-heading"><h2>منتجات مشابهة</h2></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {allProducts.filter(p => p.id !== product.id).slice(0, 4).map(p => {
-            const pPhotos = p.photos && p.photos.length > 0 ? p.photos : ['/placeholder.jpg']
-            return (
-              <Link
-                key={p.id}
-                href={`/laptops/${p.id}`}
-                className="group bg-canvas rounded-[20px] border border-hairline card-hover overflow-hidden"
-              >
-                <div className="aspect-[4/3] overflow-hidden bg-surface-1">
-                  <Image
-                    src={pPhotos[0]}
-                    alt={p.name}
-                    width={300}
-                    height={225}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                <div className="p-3">
-                  <p className="font-sans font-bold text-sm text-ink line-clamp-2 mb-2">{p.name}</p>
-                  <p className="font-sans font-bold text-brand-primary">{p.price.toLocaleString('ar-EG')} ج.م</p>
-                </div>
-              </Link>
-            )
-          })}
+          {allProducts.filter(p => p.id !== product.id).slice(0, 4).map(p => <ProductCard key={p.id} product={p} />)}
         </div>
       </section>
 
       {/* Sticky Add-to-Cart bar (mobile) */}
       {product.stockStatus !== 'out_of_stock' && (
-        <div className="lg:hidden fixed bottom-0 start-0 end-0 z-40 bg-canvas border-t border-hairline px-4 py-3 flex items-center gap-3">
+        <div className="purchase-bar lg:hidden fixed bottom-0 start-0 end-0 z-40 bg-canvas border-t border-hairline px-4 py-3 flex items-center gap-3">
           <div className="flex-1">
             <p className="font-sans font-bold text-ink text-sm line-clamp-1">{product.name}</p>
             <p className="font-sans font-bold text-brand-primary text-sm">{product.price.toLocaleString('ar-EG')} ج.م</p>

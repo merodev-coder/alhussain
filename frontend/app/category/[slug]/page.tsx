@@ -1,17 +1,21 @@
 'use client'
 
-import { use, useMemo, useState } from 'react'
+import { use, useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
 import { notFound } from 'next/navigation'
-import { PackageSearch, SlidersHorizontal } from 'lucide-react'
+import { PackageSearch, Search, SlidersHorizontal } from 'lucide-react'
+import StoreBreadcrumbs from '@/components/store-breadcrumbs'
 import StoreLayout from '@/components/store-layout'
 import LoadError from '@/components/load-error'
-import AccessoryCard from '@/components/accessory-card'
+import ProductCard from '@/components/product-card'
 import { fetcher } from '@/lib/fetcher'
 import type { Accessory } from '@/lib/types'
 import { CATEGORY_PAGE_META, CATEGORY_PAGE_SLUGS, type CategoryPageSlug } from '@/lib/category-routes'
 import { cn } from '@/lib/utils'
-import { Skeleton } from '@/components/ui/skeleton'
+import CatalogFilters from '@/components/catalog-filters'
+import CatalogSort, { orderCatalogPage, type CatalogSortValue } from '@/components/catalog-sort'
+import ProductCardSkeleton from '@/components/ProductSection/ProductCardSkeleton'
+import { StaggerGroup, StaggerItem } from '@/components/home/stagger'
 
 const EMPTY_ACCESSORIES: Accessory[] = []
 
@@ -32,10 +36,23 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
 function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
   const meta = CATEGORY_PAGE_META[slug]
   const [page, setPage] = useState(1)
+  const [sort, setSort] = useState<CatalogSortValue>('default')
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('all')
+  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    if (query.trim() === search) return
+    const timer = setTimeout(() => {
+      setSearch(query.trim())
+      setSelectedSubCategory('all')
+      setPage(1)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [query, search])
 
   const { data, isLoading, error, mutate } = useSWR<{ items: Accessory[]; total: number; page: number; pages: number }>(
-    `/api/accessories?homeSection=${slug}&page=${page}&limit=24`,
+    `/api/accessories?homeSection=${slug}&page=${page}&limit=24${search ? `&search=${encodeURIComponent(search)}` : ''}`,
     fetcher
   )
 
@@ -60,15 +77,33 @@ function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
 
   return (
     <StoreLayout>
-      <div className="page-frame py-10">
+      <div className="page-frame py-8 sm:py-12">
+        <StoreBreadcrumbs current={meta.title} />
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="page-title">{meta.title}</h1>
-          <p className="font-body text-ink-muted text-sm mt-1.5 max-w-2xl">{meta.description}</p>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="page-title">{meta.title}</h1>
+            <p className="font-body text-ink-muted text-sm mt-1.5 max-w-2xl">{meta.description}</p>
+            {data && <p className="mt-2 text-sm text-ink-muted">
+              {selectedSubCategory === 'all' ? `${data.total.toLocaleString('ar-EG')} منتج` : `${filtered.length.toLocaleString('ar-EG')} نتيجة في هذه الصفحة`}
+            </p>}
+          </div>
+          <label className="store-panel flex min-h-11 items-center gap-2 ps-3 sm:w-64">
+            <Search aria-hidden="true" size={17} className="shrink-0 text-ink-muted" />
+            <input
+              type="search"
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              aria-label="ابحث في هذا القسم"
+              placeholder="ابحث في هذا القسم"
+              className="min-w-0 flex-1 rounded-e-3xl bg-transparent py-2 pe-3 text-sm text-ink"
+            />
+          </label>
         </div>
 
         {/* Sub-category pills */}
         {subCategories.length > 0 && (
+          <CatalogFilters active={selectedSubCategory !== 'all'}>
           <div className="flex flex-wrap items-center gap-2 mb-8">
             <span className="flex items-center gap-1.5 font-body text-xs text-ink-muted me-1">
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -104,21 +139,14 @@ function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
               </button>
             ))}
           </div>
+          </CatalogFilters>
         )}
 
         {/* Grid */}
         {isLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-              <div key={i} className="rounded-2xl border border-hairline p-4 space-y-3">
-                <Skeleton className="aspect-square w-full rounded-xl" />
-                <Skeleton className="h-3 w-1/3" />
-                <Skeleton className="h-4 w-3/4" />
-                <div className="flex justify-between items-center pt-2">
-                  <Skeleton className="h-6 w-16" />
-                  <Skeleton className="h-9 w-20 rounded-full" />
-                </div>
-              </div>
+              <ProductCardSkeleton key={i} />
             ))}
           </div>
         ) : error && !data ? (
@@ -135,11 +163,12 @@ function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-              {filtered.map(item => (
-                <AccessoryCard key={item.id} accessory={item} />
+            <div className="mb-4 flex justify-end"><CatalogSort value={sort} onChange={setSort} /></div>
+            <StaggerGroup className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5" amount={0.03} staggerDelay={0.022}>
+              {orderCatalogPage(filtered, sort).map(item => (
+                <StaggerItem className="min-w-0" key={item.id}><ProductCard product={item} /></StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
 
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-2 mt-10">

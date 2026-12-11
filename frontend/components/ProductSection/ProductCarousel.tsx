@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronRight, ChevronLeft } from 'lucide-react'
 import type { Accessory, Product } from '@/lib/types'
-import ProductCard from './ProductCard'
+import ProductCard from '@/components/product-card'
 
 interface ProductCarouselProps {
   products: (Product | Accessory)[]

@@ -42,6 +42,7 @@ export default function Navbar({ cinematicHome = false }: { cinematicHome?: bool
   const [searchState, setSearchState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const form = useRef<HTMLFormElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const resultPanel = useRef<HTMLDivElement>(null)
   const search = query.trim()
 
   useMotionValueEvent(scrollY, 'change', position => setScrolled(position > 8))
@@ -105,6 +106,15 @@ export default function Navbar({ cinematicHome = false }: { cinematicHome?: bool
             if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false)
           }}
           onKeyDown={event => {
+            if (showResults && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+              const links = Array.from(resultPanel.current?.querySelectorAll('a') ?? [])
+              const index = links.indexOf(document.activeElement as HTMLAnchorElement)
+              if (!links.length || (index === -1 && event.target !== input.current)) return
+              event.preventDefault()
+              if (event.key === 'ArrowUp' && index <= 0) input.current?.focus()
+              else links[Math.min(index + (event.key === 'ArrowDown' ? 1 : -1), links.length - 1)]?.focus()
+              return
+            }
             if (event.key === 'Escape' && showResults) {
               event.preventDefault()
               input.current?.focus()
@@ -119,6 +129,7 @@ export default function Navbar({ cinematicHome = false }: { cinematicHome?: bool
               type="search"
               aria-label="البحث عن لابتوب"
               autoComplete="off"
+              aria-controls={showResults ? 'navbar-search-results' : undefined}
               placeholder="ابحث عن موديل أو مواصفات"
               className="min-w-0 flex-1 bg-transparent py-2 text-sm placeholder:text-ink-muted outline-none focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
               value={query}
@@ -138,11 +149,13 @@ export default function Navbar({ cinematicHome = false }: { cinematicHome?: bool
           <AnimatePresence initial={false}>
             {showResults && (
               <motion.div
+                id="navbar-search-results"
+                ref={resultPanel}
                 initial={reduceMotion ? false : { opacity: 0, y: -5 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
                 transition={panelTransition}
-                className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl border border-hairline bg-canvas shadow-xl"
+                className="store-overlay store-panel absolute inset-x-0 top-full z-20 mt-2 overflow-hidden"
               >
                 <div className="max-h-[min(40dvh,23rem)] divide-y divide-hairline overflow-y-auto">
                   {searchState === 'loading' ? (
@@ -166,7 +179,7 @@ export default function Navbar({ cinematicHome = false }: { cinematicHome?: bool
         </form>
 
         <div className="navbar-actions flex items-center gap-1">
-          {cinematicHome && <ThemeToggle />}
+          <ThemeToggle />
           <button type="button" onClick={openCart} aria-haspopup="dialog" aria-label={'سلة المشتريات، ' + count} className="relative grid size-11 place-items-center rounded-lg hover:bg-surface-1">
             <ShoppingBag size={21} aria-hidden="true" />
             {count > 0 && (

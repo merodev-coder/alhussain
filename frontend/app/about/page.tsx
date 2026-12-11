@@ -1,5 +1,6 @@
 import BrandLogo from '@/components/brand-logo'
-import { Phone, MapPin, Mail, Shield, Truck, Headphones, Award } from 'lucide-react'
+import { Phone, MapPin, Shield, Truck, Headphones, Award } from 'lucide-react'
+import StoreBreadcrumbs from '@/components/store-breadcrumbs'
 import StoreLayout from '@/components/store-layout'
 
 export const metadata = {
@@ -20,6 +21,7 @@ export default function AboutPage() {
       {/* Hero */}
       <section className="bg-surface-1 py-8 sm:py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <StoreBreadcrumbs current="من نحن" />
           <div className="flex justify-center mb-6">
             <BrandLogo className="w-56 max-w-full" />
           </div>
@@ -33,36 +35,23 @@ export default function AboutPage() {
       {/* Story */}
       <section className="py-8 sm:py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+          <div className="max-w-2xl">
             <div>
               <p className="font-body text-sm text-brand-primary font-medium mb-2">قصتنا</p>
               <h2 className="page-title mb-5 text-balance">
-                أكثر من 3 سنوات في خدمتك
+                أجهزة تناسب استخدامك
               </h2>
               <div className="space-y-4 font-body text-ink-muted leading-relaxed">
                 <p>
-                  بدأنا رحلتنا منذ أكثر من ثلاث سنوات بشغف حقيقي لتوفير أفضل تجربة شراء لأجهزة اللاب توب في السوق المصري. ندرك أن شراء لاب توب قرار مهم، لذلك نحرص دائماً على الشفافية التامة في الأسعار والمواصفات.
+                  نعرض مواصفات الأجهزة وأسعارها لمساعدتك في المقارنة واختيار اللاب توب المناسب لاستخدامك.
                 </p>
                 <p>
                   نستورد مباشرة من المصانع والموزعين المعتمدين في أوروبا وأمريكا وآسيا، مما يتيح لنا تقديم أسعار لا يستطيع أحد منافستها مع ضمان الجودة الكاملة.
                 </p>
                 <p>
-                  خدمنا أكثر من 500 عميل راضٍ في جميع أنحاء مصر، ونفخر بثقة عملائنا التي تُعد أهم جوائزنا.
+                  يمكنك التواصل معنا للاستفسار عن جهاز أو عن خيارات الشحن والضمان.
                 </p>
               </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                { value: '+500', label: 'عميل راضٍ' },
-                { value: '+100', label: 'موديل متاح' },
-                { value: '3', label: 'سنوات خبرة' },
-                { value: '27', label: 'محافظة نوصل لها' },
-              ].map(stat => (
-                <div key={stat.label} className="bg-surface-1 rounded-lg p-6 text-center border border-hairline">
-                  <p className="font-sans font-extrabold text-3xl text-brand-primary">{stat.value}</p>
-                  <p className="font-body text-sm text-ink-muted mt-1">{stat.label}</p>
-                </div>
-              ))}
             </div>
           </div>
         </div>

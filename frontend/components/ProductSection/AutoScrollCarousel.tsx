@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect, useState, useCallback } from 'react'
 import type { Product } from '@/lib/types'
-import ProductCard from './ProductCard'
+import ProductCard from '@/components/product-card'
 
 interface AutoScrollCarouselProps {
   products: Product[]

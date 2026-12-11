@@ -60,7 +60,7 @@ export default function QuickViewModal({ product, open, onOpenChange }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="!block max-w-[calc(100%-2rem)] overflow-hidden p-0 sm:max-w-xl sm:rounded-3xl lg:max-w-3xl"
+        className="store-overlay !block max-w-[calc(100%-2rem)] overflow-hidden p-0 sm:max-w-xl sm:rounded-3xl lg:max-w-3xl"
       >
         <DialogTitle className="sr-only">{product.name}</DialogTitle>
 

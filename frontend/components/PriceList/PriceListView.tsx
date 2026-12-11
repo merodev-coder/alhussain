@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { Search, X, Calendar, Layers, Download, ImageOff } from 'lucide-react'
 import { api } from '@/lib/api'
 import LoadError from '@/components/load-error'
+import StoreBreadcrumbs from '@/components/store-breadcrumbs'
 import { splitCpu, splitGpu, formatPrice } from '@/lib/pricelist-format'
 
 interface LiveLaptopItem {
@@ -44,8 +45,6 @@ export default function PriceListView() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
-    setLoadFailed(false)
     api
       .get_pricelist_live()
       .then(data => {
@@ -57,6 +56,12 @@ export default function PriceListView() {
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [attempt])
+
+  const retryPriceList = () => {
+    setLoading(true)
+    setLoadFailed(false)
+    setAttempt(value => value + 1)
+  }
 
   useEffect(() => {
 
@@ -92,6 +97,7 @@ export default function PriceListView() {
   return (
     <div className="w-full bg-surface-1 min-h-screen py-8 sm:py-12 transition-colors duration-200">
       <div className="page-frame">
+        <StoreBreadcrumbs current="قائمة الأسعار" />
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-hairline">
           <div>
@@ -159,7 +165,7 @@ export default function PriceListView() {
         {loading ? (
           <div className="p-16 text-center text-ink-muted font-body">جاري تحميل قائمة الأسعار...</div>
         ) : loadFailed ? (
-          <LoadError message="تعذّر تحميل قائمة الأسعار." onRetry={() => setAttempt(value => value + 1)} />
+            <LoadError message="تعذّر تحميل قائمة الأسعار." onRetry={retryPriceList} />
         ) : items.length === 0 ? (
           <div className="p-12 text-center bg-canvas rounded-2xl border border-hairline shadow-sm space-y-3">
             <h3 className="font-bold text-ink text-base">لا توجد قائمة أسعار منشورة حالياً</h3>
@@ -210,7 +216,7 @@ export default function PriceListView() {
                     >
                       {/* Photo: wider than tall, with margin on both sides */}
                       <div className="py-2.5 px-4 flex items-center justify-center">
-                        <div className="w-full max-w-[150px] aspect-[5/3] rounded-lg overflow-hidden border border-hairline bg-white flex items-center justify-center">
+                        <div className="w-full max-w-[150px] aspect-[5/3] rounded-lg overflow-hidden border border-hairline bg-surface-1 flex items-center justify-center">
                           {item.photo ? (
                             <Image
                               src={item.photo}

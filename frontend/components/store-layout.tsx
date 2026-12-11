@@ -29,7 +29,7 @@ export default function StoreLayout({ children, showTopBar = false, cinematicHom
           <motion.main
             id="main-content"
             tabIndex={-1}
-            className="min-w-0 flex-1 outline-none"
+            className={`min-w-0 flex-1 outline-none${cinematicHome ? '' : ' store-content'}`}
             initial={showTopBar || cinematicHome || reduceMotion ? false : 'initial'}
             animate="ready"
             variants={pageEntrance}

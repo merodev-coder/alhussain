@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Truck, Store, Upload, MapPin, CheckCircle, ChevronRight, CreditCard, ShieldCheck, Loader2 } from 'lucide-react'
+import StoreBreadcrumbs from '@/components/store-breadcrumbs'
+import { Truck, Store, Upload, MapPin, CheckCircle, CreditCard, ShieldCheck, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -55,6 +56,7 @@ export default function CheckoutClient() {
   // Receipt upload runs in the background as soon as the file is picked
   const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'done' | 'error'>('idle')
   const [previewUrl, setPreviewUrl] = useState<string>('')
+  const receiptInput = useRef<HTMLInputElement>(null)
   const uploadPromiseRef = useRef<Promise<string> | null>(null)
 
   const [shippingRates, setShippingRates] = useState<ShippingRate[]>([])
@@ -134,7 +136,6 @@ export default function CheckoutClient() {
 
   const handleFileSelected = (file: File | null) => {
     set('depositFile', file)
-    if (previewUrl) URL.revokeObjectURL(previewUrl)
     if (!file) {
       setPreviewUrl('')
       setUploadState('idle')
@@ -144,6 +145,8 @@ export default function CheckoutClient() {
     setPreviewUrl(URL.createObjectURL(file))
     uploadReceipt(file).catch(() => {})
   }
+
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl) }, [previewUrl])
 
   const submitLock = useRef(false)
 
@@ -285,11 +288,7 @@ export default function CheckoutClient() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-1 font-body text-sm text-ink-muted mb-8">
-        <Link href="/" className="hover:text-brand-primary transition-colors">الرئيسية</Link>
-        <ChevronRight className="w-4 h-4 rtl:rotate-180" />
-        <span className="text-ink">إتمام الطلب</span>
-      </nav>
+      <StoreBreadcrumbs current="إتمام الطلب" />
 
       <h1 className="page-title mb-6">إتمام الطلب والدفع</h1>
 
@@ -298,7 +297,7 @@ export default function CheckoutClient() {
           {/* Form */}
           <div className="min-w-0 flex flex-col gap-4 sm:gap-6">
             {/* Personal info */}
-            <div className="bg-canvas border border-hairline rounded-xl p-3.5 sm:p-6">
+            <div className="store-panel p-4 sm:p-7">
               <h2 className="font-sans font-bold text-ink text-lg mb-5">1. بيانات التواصل</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
@@ -347,7 +346,7 @@ export default function CheckoutClient() {
             </div>
 
             {/* Delivery method */}
-            <div className="bg-canvas border border-hairline rounded-xl p-3.5 sm:p-6">
+            <div className="store-panel p-4 sm:p-7">
               <h2 className="font-sans font-bold text-ink text-lg mb-5">2. طريقة الاستلام والعنوان</h2>
               <div className="grid grid-cols-2 gap-3 mb-5">
                 {([
@@ -441,7 +440,7 @@ export default function CheckoutClient() {
 
             {/* Payment Method Section - only for shipping */}
             {form.deliveryMethod === 'shipping' && (
-              <div className="bg-canvas border border-hairline rounded-xl p-3.5 sm:p-6">
+              <div className="store-panel p-4 sm:p-7">
                 <h2 className="font-sans font-bold text-ink text-lg mb-5">3. طريقة الدفع</h2>
 
                 {/* Transfer method selection */}
@@ -520,9 +519,9 @@ export default function CheckoutClient() {
 
                   {/* Deposit photo upload (required) */}
                   <div className="pt-2">
-                    <Label className="font-body text-xs text-ink font-semibold mb-1.5 block">صورة إيصال التحويل *</Label>
+                    <Label htmlFor="depositFile" className="font-body text-xs text-ink font-semibold mb-1.5 block">صورة إيصال التحويل *</Label>
                     <label className={cn(
-                      'flex flex-col items-center gap-2 border-2 border-dashed rounded-[16px] p-4 cursor-pointer transition-colors',
+                      'flex flex-col items-center gap-2 border-2 border-dashed rounded-[16px] p-4 cursor-pointer focus-within:ring-2 focus-within:ring-brand-primary transition-colors',
                       errors.depositFile ? 'border-red-400 bg-red-50' : 'border-hairline hover:border-brand-primary/50 hover:bg-canvas'
                     )}>
                       {previewUrl ? (
@@ -535,13 +534,21 @@ export default function CheckoutClient() {
                         {form.depositFile ? form.depositFile.name : 'اضغط هنا لرفع صورة الإيصال'}
                       </span>
                       <input
+                        ref={receiptInput}
                         type="file"
+                        disabled={isLoading || uploadState === 'uploading'}
                         accept="image/*"
                         id="depositFile" aria-invalid={Boolean(errors.depositFile)} aria-describedby={errors.depositFile ? "receipt-error" : undefined} className="sr-only"
                         onChange={e => handleFileSelected(e.target.files?.[0] ?? null)}
                       />
                     </label>
 
+                    {form.depositFile && uploadState !== 'uploading' && (
+                      <button type="button" disabled={isLoading} className="mt-2 rounded-lg border border-hairline px-3 py-2 text-sm text-ink" onClick={() => {
+                        if (receiptInput.current) receiptInput.current.value = ''
+                        handleFileSelected(null)
+                      }}>إزالة الصورة</button>
+                    )}
                     {uploadState === 'uploading' && (
                       <div className="mt-2 space-y-1" aria-live="polite">
                         <div className="flex items-center gap-2 font-body text-xs text-ink-muted">
@@ -575,7 +582,7 @@ export default function CheckoutClient() {
 
           {/* Order summary */}
           <div className="min-w-0">
-            <div className="bg-canvas border border-hairline rounded-xl p-3.5 sm:p-6 lg:sticky lg:top-32 shadow-sm">
+            <div className="store-panel p-4 sm:p-7 lg:sticky lg:top-32 shadow-sm">
               <h2 className="font-sans font-bold text-ink text-lg mb-4">ملخص الطلب</h2>
               <div className="space-y-4 mb-4 max-h-80 overflow-y-auto pe-1">
                 {items.map((item, idx) => {

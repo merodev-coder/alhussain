@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
+import { motion } from 'framer-motion'
 import StoreLayout from '@/components/store-layout'
 import HeroSection from '@/components/Hero/HeroSection'
 import CategoryRow from '@/components/CategoryRow/CategoryRow'
@@ -12,7 +13,6 @@ import TrustSection from '@/components/home/trust-section'
 import PromoBannerGrid from '@/components/home/promo-banner-grid'
 import Reveal from '@/components/home/reveal'
 import TopAnnouncementBar from '@/components/home/top-announcement-bar'
-import { ThemeProvider } from '@/components/theme-provider'
 import { api } from '@/lib/api'
 import type { Accessory, Product } from '@/lib/types'
 
@@ -48,6 +48,8 @@ export default function HomeClient() {
   const [dbProducts, setDbProducts] = useState<Product[]>([])
   const [accessories, setAccessories] = useState<Accessory[]>([])
   const [productsLoading, setProductsLoading] = useState(true)
+  const [completeCatalog, setCompleteCatalog] = useState({ laptops: false, accessories: false })
+  const [featured, setFeatured] = useState('new')
 
   useEffect(() => {
     let cancelled = false
@@ -78,7 +80,10 @@ export default function HomeClient() {
             all = all.concat(Array.isArray(r) ? r : r.items || [])
           }
         }
-        if (!cancelled) setDbProducts(all)
+        if (!cancelled) {
+          setDbProducts(all)
+          setCompleteCatalog(current => ({ ...current, laptops: true }))
+        }
       } catch {
         // keep whatever we have; sections that end up empty simply hide themselves
       }
@@ -105,7 +110,10 @@ export default function HomeClient() {
             all = all.concat(Array.isArray(r) ? r : r.items || [])
           }
         }
-        if (!cancelled) setAccessories(all)
+        if (!cancelled) {
+          setAccessories(all)
+          setCompleteCatalog(current => ({ ...current, accessories: true }))
+        }
       } catch {
         // keep whatever we have; sections that end up empty simply hide themselves
       }
@@ -174,15 +182,53 @@ export default function HomeClient() {
     [visibleProducts]
   )
 
+  const featuredOptions = [
+    { id: 'new', title: 'وصل حديثاً', products: allLaptopsNewestFirst },
+    { id: 'popular', title: 'الأكثر مبيعاً', products: bestSellers },
+    { id: 'offers', title: 'عروض خاصة', products: specialOffers },
+  ].filter(option => option.id === 'new' || option.products.length > 0)
+  const currentFeatured = featuredOptions.find(option => option.id === featured) ?? featuredOptions[0]
+  const counts = {
+    ...(completeCatalog.laptops && { laptops: allLaptopsNewestFirst.length }),
+    ...(completeCatalog.accessories && Object.fromEntries(ACCESSORY_SECTIONS.map(key => [key, sectionProducts[key].length]))),
+  }
+  const categoryPhotos = {
+    laptops: allLaptopsNewestFirst.find(product => product.photos?.[0])?.photos[0],
+    ...Object.fromEntries(ACCESSORY_SECTIONS.map(key => [
+      key, sectionProducts[key].find(product => product.photos?.[0])?.photos[0],
+    ])),
+  }
+
   return (
-    <ThemeProvider>
     <StoreLayout cinematicHome>
       <HeroSection />
+      <div className="store-content">
       <div id="home-categories" className="scroll-mt-44">
-        <CategoryRow />
+        <CategoryRow counts={counts} photos={categoryPhotos} />
       </div>
       <Reveal><TopAnnouncementBar /></Reveal>
       <Reveal><InstallmentBrandsBar /></Reveal>
+
+      <ProductSection
+        id="section-new-arrivals"
+        title="المنتجات المميزة"
+        sectionKey="new-arrivals"
+        categorySlug="laptops"
+        products={currentFeatured.products}
+        loading={productsLoading}
+        controls={featuredOptions.length > 1 && (
+          <div className="store-tabs" role="group" aria-label="تصفية المنتجات المميزة">
+            {featuredOptions.map(option => (
+              <button key={option.id} type="button" aria-pressed={currentFeatured.id === option.id} onClick={() => setFeatured(option.id)}>
+                {currentFeatured.id === option.id && <motion.span layoutId="featured-selection" transition={{ duration: 0.25 }} />}
+                {option.title}
+              </button>
+            ))}
+          </div>
+        )}
+      />
+
+      <PromoBannerGrid />
 
       <ProductSection
         id="section-laptops"
@@ -190,35 +236,6 @@ export default function HomeClient() {
         sectionKey="laptops"
         categorySlug="laptops"
         products={allLaptopsNewestFirst}
-        loading={productsLoading}
-      />
-
-      <ProductSection
-        id="section-new-arrivals"
-        title="وصل حديثاً"
-        sectionKey="new-arrivals"
-        categorySlug="laptops"
-        products={allLaptopsNewestFirst}
-        loading={productsLoading}
-      />
-
-      <PromoBannerGrid />
-
-      <ProductSection
-        id="section-best-sellers"
-        title="الأكثر مبيعاً"
-        sectionKey="best-sellers"
-        categorySlug="laptops"
-        products={bestSellers}
-        loading={productsLoading}
-      />
-
-      <ProductSection
-        id="section-special-offers"
-        title="أحدث العروض"
-        sectionKey="special-offers"
-        categorySlug="laptops"
-        products={specialOffers}
         loading={productsLoading}
       />
 
@@ -292,7 +309,7 @@ export default function HomeClient() {
       />
 
       <Reveal><PerksStrip /></Reveal>
+      </div>
     </StoreLayout>
-    </ThemeProvider>
   )
 }

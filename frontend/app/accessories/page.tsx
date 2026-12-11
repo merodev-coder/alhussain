@@ -3,16 +3,23 @@
 import { useState, useMemo } from 'react'
 import useSWR from 'swr'
 import { Search, Headphones } from 'lucide-react'
+import StoreBreadcrumbs from '@/components/store-breadcrumbs'
 import StoreLayout from '@/components/store-layout'
 import LoadError from '@/components/load-error'
-import AccessoryCard from '@/components/accessory-card'
+import ProductCard from '@/components/product-card'
 import { fetcher } from '@/lib/fetcher'
 import type { Accessory } from '@/lib/types'
 import { cn } from '@/lib/utils'
-import { Skeleton } from '@/components/ui/skeleton'
+import CatalogFilters from '@/components/catalog-filters'
+import CatalogSort, { orderCatalogPage, type CatalogSortValue } from '@/components/catalog-sort'
+import ProductCardSkeleton from '@/components/ProductSection/ProductCardSkeleton'
+import { StaggerGroup, StaggerItem } from '@/components/home/stagger'
+
+const EMPTY_ACCESSORIES: Accessory[] = []
 
 export default function AccessoriesPage() {
   const [page, setPage] = useState(1)
+  const [sort, setSort] = useState<CatalogSortValue>('default')
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
 
@@ -21,7 +28,7 @@ export default function AccessoriesPage() {
     fetcher
   )
 
-  const accessories = data?.items ?? []
+  const accessories = data?.items ?? EMPTY_ACCESSORIES
   const totalPages = data?.pages || 1
 
   const categories = useMemo(() => {
@@ -42,7 +49,8 @@ export default function AccessoriesPage() {
 
   return (
     <StoreLayout>
-      <div className="page-frame py-10">
+      <div className="page-frame py-8 sm:py-12">
+        <StoreBreadcrumbs current="الإكسسوارات والملحقات" />
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
@@ -70,6 +78,7 @@ export default function AccessoriesPage() {
 
         {/* Category Pills */}
         {categories.length > 0 && (
+          <CatalogFilters active={selectedCategory !== 'all'}>
           <div className="flex flex-wrap gap-2 mb-8">
             <button
               onClick={() => setSelectedCategory('all')}
@@ -97,21 +106,14 @@ export default function AccessoriesPage() {
               </button>
             ))}
           </div>
+          </CatalogFilters>
         )}
 
         {/* Grid */}
         {isLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-              <div key={i} className="rounded-2xl border border-hairline p-4 space-y-3">
-                <Skeleton className="aspect-square w-full rounded-xl" />
-                <Skeleton className="h-3 w-1/3" />
-                <Skeleton className="h-4 w-3/4" />
-                <div className="flex justify-between items-center pt-2">
-                  <Skeleton className="h-6 w-16" />
-                  <Skeleton className="h-9 w-20 rounded-full" />
-                </div>
-              </div>
+              <ProductCardSkeleton key={i} />
             ))}
           </div>
         ) : error && !data ? (
@@ -126,11 +128,12 @@ export default function AccessoriesPage() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-              {filtered.map(acc => (
-                <AccessoryCard key={acc.id} accessory={acc} />
+            <div className="mb-4 flex justify-end"><CatalogSort value={sort} onChange={setSort} /></div>
+            <StaggerGroup className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5" amount={0.03} staggerDelay={0.022}>
+              {orderCatalogPage(filtered, sort).map(acc => (
+                <StaggerItem className="min-w-0" key={acc.id}><ProductCard product={acc} /></StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
 
             {/* Pagination */}
             {totalPages > 1 && (

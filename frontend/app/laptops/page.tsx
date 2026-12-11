@@ -3,11 +3,15 @@
 import { Suspense, useState, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import useSWR from 'swr'
-import { SlidersHorizontal, X, Loader2 } from 'lucide-react'
+import { SlidersHorizontal, X } from 'lucide-react'
+import StoreBreadcrumbs from '@/components/store-breadcrumbs'
 import StoreLayout from '@/components/store-layout'
 import LoadError from '@/components/load-error'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import ProductCard from '@/components/product-card'
+import CatalogSort, { orderCatalogPage, type CatalogSortValue } from '@/components/catalog-sort'
+import ProductCardSkeleton from '@/components/ProductSection/ProductCardSkeleton'
+import { StaggerGroup, StaggerItem } from '@/components/home/stagger'
 import { fetcher } from '@/lib/fetcher'
 import type { Product } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -112,6 +116,7 @@ function LaptopsContent() {
   const [stockFilter, setStockFilter] = useState<string[]>([])
   const [priceMax, setPriceMax] = useState(PRICE_CEILING)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const [sort, setSort] = useState<CatalogSortValue>('default')
 
   const toggle = (arr: string[], setArr: (v: string[]) => void, val: string) => {
     setArr(arr.includes(val) ? arr.filter(v => v !== val) : [...arr, val])
@@ -217,12 +222,15 @@ function LaptopsContent() {
 
   return (
     <StoreLayout>
-      <div className="page-frame py-10">
+      <div className="page-frame py-8 sm:py-12">
+        <StoreBreadcrumbs current="اللابتوبات" />
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="page-title">اللابتوبات</h1>
-            <p className="font-body text-ink-muted text-sm mt-1">{filtered.length} منتج</p>
+            {data && <p className="font-body text-ink-muted text-sm mt-1">
+              {hasFilters ? `${filtered.length.toLocaleString('ar-EG')} نتيجة في هذه الصفحة` : `${data.total.toLocaleString('ar-EG')} منتج`}
+            </p>}
             {searchTerm && (
               <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-surface-1 border border-hairline ps-4 pe-2 py-1.5">
                 <span className="font-body text-sm text-ink">
@@ -251,7 +259,7 @@ function LaptopsContent() {
         <div className="flex gap-8">
           {/* Sidebar – desktop */}
           <aside className="hidden lg:block w-64 shrink-0">
-            <div className="bg-canvas border border-hairline rounded-lg p-5 sticky top-32">
+            <div className="store-panel p-5 sticky top-32">
               <h3 className="font-sans font-bold text-ink mb-5">الفلاتر</h3>
               {FiltersContent}
             </div>
@@ -260,8 +268,8 @@ function LaptopsContent() {
           {/* Product grid */}
           <div className="flex-1 min-w-0">
             {isLoading ? (
-              <div className="flex items-center justify-center py-24">
-                <Loader2 className="w-8 h-8 text-brand-primary animate-spin" />
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="جارٍ تحميل المنتجات">
+                {Array.from({ length: 6 }, (_, index) => <ProductCardSkeleton key={index} />)}
               </div>
             ) : error && !data ? (
               <LoadError message="تعذّر تحميل المنتجات." onRetry={() => { void mutate() }} />
@@ -297,11 +305,12 @@ function LaptopsContent() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                  {filtered.map(product => (
-                    <ProductCard key={product.id} product={product} />
+                <div className="mb-4 flex justify-end"><CatalogSort value={sort} onChange={setSort} /></div>
+                <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5" amount={0.03} staggerDelay={0.022}>
+                  {orderCatalogPage(filtered, sort).map(product => (
+                    <StaggerItem key={product.id} className="min-w-0"><ProductCard product={product} /></StaggerItem>
                   ))}
-                </div>
+                </StaggerGroup>
                 {/* Pagination */}
                 {totalPages > 1 && (
                   <div className="flex items-center justify-center gap-2 mt-8">
@@ -332,7 +341,7 @@ function LaptopsContent() {
 
       {/* Mobile filter bottom sheet */}
       <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
-        <SheetContent side="bottom" dir="rtl" className="max-h-[85dvh] overflow-y-auto rounded-t-xl p-4 lg:hidden">
+        <SheetContent side="bottom" dir="rtl" className="store-overlay max-h-[85dvh] overflow-y-auto rounded-t-3xl p-4 lg:hidden">
             <SheetTitle className="pe-10 text-base font-bold">الفلاتر</SheetTitle>
             {FiltersContent}
             <button

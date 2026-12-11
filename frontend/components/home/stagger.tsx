@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { motion, useReducedMotion, type Variants } from 'framer-motion'
+import { easeOut } from '@/lib/motion-presets'
 
 interface StaggerGroupProps {
   children: React.ReactNode
@@ -58,13 +59,13 @@ export function StaggerGroup({
 }
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 24, scale: 0.96 },
-  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: easeOut } },
 }
 
 export function StaggerItem({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <motion.div className={className} variants={itemVariants}>
+    <motion.div className={className} data-store-reveal layout="position" variants={itemVariants}>
       {children}
     </motion.div>
   )

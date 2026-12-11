@@ -15,7 +15,7 @@ export default function CartDrawer() {
 
   return (
     <Sheet open={isOpen} onOpenChange={open => !open && closeCart()}>
-      <SheetContent side="right" dir="rtl" className="!w-full !max-w-md gap-0 flex flex-col p-0 bg-canvas border-s border-hairline">
+      <SheetContent side="right" dir="rtl" className="store-overlay !w-full !max-w-md gap-0 flex flex-col p-0 bg-canvas border-s border-hairline">
         <SheetHeader className="ps-4 pe-16 py-4 border-b border-hairline">
           <SheetTitle className="font-sans font-bold text-ink text-lg text-start">
             سلة التسوق
@@ -33,10 +33,11 @@ export default function CartDrawer() {
               <ShoppingBag className="w-8 h-8 text-ink-muted" />
             </div>
             <p className="font-body text-ink-muted text-center">سلتك فارغة</p>
+            <p className="max-w-xs text-center text-sm text-ink-muted">تصفح المنتجات وأضف ما تحتاجه إلى سلتك.</p>
             <Link
               href="/laptops"
               onClick={closeCart}
-              className="inline-flex min-h-11 items-center rounded-lg bg-brand-primary px-4 font-bold text-white hover:bg-brand-primary/90"
+              className="inline-flex min-h-11 items-center store-action px-4"
             >
               تصفح المنتجات
             </Link>
@@ -53,7 +54,7 @@ export default function CartDrawer() {
                 const lineId = item.product.id + ':' + (item.selectedAddons || []).map(addon => addon.addonId + ':' + addon.qty).sort().join(',')
 
                 return (
-                  <motion.div key={lineId} layout={!reduceMotion} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -5 }} transition={panelTransition} className="flex gap-2.5 rounded-lg border border-hairline bg-surface-1 p-2.5">
+                  <motion.div key={lineId} layout={!reduceMotion} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -5 }} transition={panelTransition} className="store-panel flex gap-3 p-3">
                     <div className="size-14 sm:size-20 rounded-md overflow-hidden shrink-0 bg-canvas relative">
                       {item.product.photos?.[0] ? (
                         <Image
@@ -88,6 +89,7 @@ export default function CartDrawer() {
                       <p className="font-sans font-bold text-brand-primary text-sm">
                         {lineTotal.toLocaleString('ar-EG')} ج.م
                       </p>
+                      {item.qty > 1 && <p className="text-xs text-ink-muted">{unitPrice.toLocaleString('ar-EG')} ج.م للقطعة</p>}
                       <div className="flex items-center gap-2 mt-auto">
                         <button
                           onClick={() => updateQty(item.product.id, item.qty - 1)}
@@ -106,10 +108,10 @@ export default function CartDrawer() {
                         </button>
                         <button
                           onClick={() => removeItem(item.product.id)}
-                          className="ms-auto size-9 shrink-0 rounded-md bg-red-50 flex items-center justify-center hover:bg-red-100 transition-colors"
+                          className="ms-auto size-9 shrink-0 rounded-md bg-destructive/10 flex items-center justify-center hover:bg-destructive/20 transition-colors"
                           aria-label="حذف"
                         >
-                          <Trash2 className="w-3 h-3 text-red-500" />
+                          <Trash2 className="w-3 h-3 text-destructive" />
                         </button>
                       </div>
                     </div>
@@ -122,12 +124,13 @@ export default function CartDrawer() {
             {/* Footer */}
             <div className="px-5 py-4 border-t border-hairline space-y-3 bg-canvas">
               <div className="flex items-center justify-between">
-                <span className="font-body text-ink-muted">الإجمالي</span>
+                <span className="font-body text-ink-muted">المجموع الفرعي</span>
                 <span className="font-sans font-bold text-xl tabular-nums text-ink">
                   {total.toLocaleString('ar-EG')} ج.م
                 </span>
               </div>
-              <Link href="/checkout" onClick={closeCart} className="flex min-h-12 w-full items-center justify-center rounded-lg bg-brand-primary px-3 font-sans font-bold text-white hover:bg-brand-primary/90">
+              <p className="text-sm text-ink-muted">تُحسب تكلفة الشحن عند اختيار طريقة التوصيل.</p>
+              <Link href="/checkout" onClick={closeCart} className="flex min-h-12 w-full items-center justify-center store-action px-3 font-sans">
                 إتمام الطلب
               </Link>
               <button

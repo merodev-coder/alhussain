@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { motion, useReducedMotion, type Variants } from 'framer-motion'
+import { easeOut } from '@/lib/motion-presets'
 
 interface RevealProps {
   children: React.ReactNode
@@ -17,7 +18,7 @@ interface RevealProps {
 }
 
 const OFFSETS: Record<NonNullable<RevealProps['direction']>, { x?: number; y?: number; scale?: number }> = {
-  up: { y: 32 },
+  up: { y: 24 },
   left: { x: -36 },
   right: { x: 36 },
   scale: { y: 20, scale: 0.94 },
@@ -46,7 +47,7 @@ export default function Reveal({
       x: 0,
       y: 0,
       scale: 1,
-      transition: { duration: 0.65, delay: delay / 1000, ease: [0.16, 1, 0.3, 1] },
+      transition: { duration: 0.65, delay: delay / 1000, ease: easeOut },
     },
   }
 
@@ -55,6 +56,7 @@ export default function Reveal({
   return (
     <MotionTag
       className={className}
+      data-store-reveal
       initial={reduceMotion ? false : 'hidden'}
       whileInView="visible"
       viewport={{ once, amount, margin: '0px 0px -16px 0px' }}

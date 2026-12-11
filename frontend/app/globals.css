@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import './storefront.css';
 
 @theme inline {
   /* Al-Hussein Brand Tokens (same in light and dark) */
@@ -607,7 +608,7 @@
   background: var(--canvas);
 }
 
-.dark:has(.cinematic-store) {
+.dark:has(.storefront) {
   color-scheme: dark;
   --canvas: #050d0f;
   --surface-1: #101e20;
