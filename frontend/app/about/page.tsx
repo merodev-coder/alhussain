@@ -18,7 +18,7 @@ export default function AboutPage() {
   return (
     <StoreLayout>
       {/* Hero */}
-      <section className="bg-surface-1 py-14">
+      <section className="bg-surface-1 py-8 sm:py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex justify-center mb-6">
             <Image
@@ -29,7 +29,7 @@ export default function AboutPage() {
               className="rounded-2xl object-cover"
             />
           </div>
-          <h1 className="font-sans font-extrabold text-ink text-4xl mb-4 text-balance">من نحن</h1>
+          <h1 className="page-title mb-4 text-balance">من نحن</h1>
           <p className="font-body text-ink-muted text-lg leading-relaxed max-w-2xl mx-auto">
             متجر الحسين للاب توب — رحلتنا بدأت بهدف واحد: توفير أجهزة اللاب توب الأصلية بأفضل الأسعار للمصريين.
           </p>
@@ -37,12 +37,12 @@ export default function AboutPage() {
       </section>
 
       {/* Story */}
-      <section className="py-14">
+      <section className="py-8 sm:py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
             <div>
               <p className="font-body text-sm text-brand-primary font-medium mb-2">قصتنا</p>
-              <h2 className="font-sans font-bold text-ink text-3xl mb-5 text-balance">
+              <h2 className="page-title mb-5 text-balance">
                 أكثر من 3 سنوات في خدمتك
               </h2>
               <div className="space-y-4 font-body text-ink-muted leading-relaxed">
@@ -64,7 +64,7 @@ export default function AboutPage() {
                 { value: '3', label: 'سنوات خبرة' },
                 { value: '27', label: 'محافظة نوصل لها' },
               ].map(stat => (
-                <div key={stat.label} className="bg-surface-1 rounded-[20px] p-6 text-center border border-hairline">
+                <div key={stat.label} className="bg-surface-1 rounded-lg p-6 text-center border border-hairline">
                   <p className="font-sans font-extrabold text-3xl text-brand-primary">{stat.value}</p>
                   <p className="font-body text-sm text-ink-muted mt-1">{stat.label}</p>
                 </div>
@@ -75,15 +75,15 @@ export default function AboutPage() {
       </section>
 
       {/* Trust points */}
-      <section className="bg-surface-1 py-14">
+      <section className="bg-surface-1 py-8 sm:py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <p className="font-body text-sm text-brand-primary font-medium mb-2">لماذا نحن؟</p>
-            <h2 className="font-sans font-bold text-ink text-3xl text-balance">مميزاتنا</h2>
+            <h2 className="page-title text-balance">مميزاتنا</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {TRUST_POINTS.map(point => (
-              <div key={point.title} className="bg-canvas rounded-[20px] border border-hairline p-6 flex gap-4">
+              <div key={point.title} className="bg-canvas rounded-lg border border-hairline p-6 flex gap-4">
                 <div className="w-12 h-12 rounded-full bg-surface-2 flex items-center justify-center shrink-0">
                   <point.icon className="w-6 h-6 text-brand-primary" />
                 </div>
@@ -98,10 +98,10 @@ export default function AboutPage() {
       </section>
 
       {/* Contact */}
-      <section className="py-14">
+      <section className="py-8 sm:py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="font-sans font-bold text-ink text-3xl">تواصل معنا</h2>
+            <h2 className="page-title">تواصل معنا</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
@@ -133,7 +133,7 @@ export default function AboutPage() {
                 href={contact.href}
                 target={contact.href.startsWith('http') ? '_blank' : undefined}
                 rel={contact.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                className="bg-surface-1 rounded-[20px] border border-hairline p-6 text-center flex flex-col items-center gap-3 hover:border-brand-primary/50 hover:bg-surface-2 transition-colors card-hover"
+                className="bg-surface-1 rounded-lg border border-hairline p-6 text-center flex flex-col items-center gap-3 hover:border-brand-primary/50 hover:bg-surface-2 transition-colors card-hover"
               >
                 <div className="w-12 h-12 rounded-full bg-canvas flex items-center justify-center">
                   {(() => {

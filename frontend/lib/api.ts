@@ -7,11 +7,7 @@ import { authHeaders, setAdminToken, clearAdminToken } from '@/lib/admin-token'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 
-interface ApiRequestOptions extends RequestInit {
-  // Extends the standard fetch options
-}
-
-async function apiRequest<T>(endpoint: string, options: ApiRequestOptions = {}): Promise<T> {
+async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_URL}${endpoint}`
 
   const response = await fetch(url, {

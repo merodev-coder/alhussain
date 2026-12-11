@@ -1,5 +1,7 @@
 'use client'
 
+import AdminDialog from './admin-dialog'
+
 import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { Pencil, Loader2, Upload, X, LayoutGrid } from 'lucide-react'
@@ -50,14 +52,10 @@ function CategoryEditModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div
-        className="w-full max-w-md rounded-2xl bg-canvas border border-hairline shadow-2xl p-6 space-y-5"
-        onClick={e => e.stopPropagation()}
-      >
+    <AdminDialog title="تعديل الفئة" onClose={onClose} className="sm:max-w-md p-4 sm:p-6 space-y-5" preventOutside>
         <div className="flex items-center justify-between">
           <h3 className="font-sans font-extrabold text-lg text-ink">تعديل الفئة</h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-surface-2 transition-colors">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-surface-2 transition-colors" aria-label="إغلاق">
             <X className="w-5 h-5 text-ink-muted" />
           </button>
         </div>
@@ -148,8 +146,7 @@ function CategoryEditModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </AdminDialog>
   )
 }
 

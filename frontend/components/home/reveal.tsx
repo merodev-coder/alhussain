@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { motion, type Variants } from 'framer-motion'
+import { motion, useReducedMotion, type Variants } from 'framer-motion'
 
 interface RevealProps {
   children: React.ReactNode
@@ -37,6 +37,7 @@ export default function Reveal({
   as = 'div',
 }: RevealProps) {
   const offset = OFFSETS[direction]
+  const reduceMotion = useReducedMotion()
 
   const variants: Variants = {
     hidden: { opacity: 0, x: offset.x ?? 0, y: offset.y ?? 0, scale: offset.scale ?? 1 },
@@ -54,9 +55,9 @@ export default function Reveal({
   return (
     <MotionTag
       className={className}
-      initial="hidden"
+      initial={reduceMotion ? false : 'hidden'}
       whileInView="visible"
-      viewport={{ once, amount, margin: '0px 0px -80px 0px' }}
+      viewport={{ once, amount, margin: '0px 0px -16px 0px' }}
       variants={variants}
     >
       {children}

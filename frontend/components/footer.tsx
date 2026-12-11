@@ -31,8 +31,6 @@ export default function Footer() {
       />
 
       {/* Ambient glow blobs */}
-      <div className="pointer-events-none absolute -top-10 right-1/4 h-64 w-64 rounded-full bg-brand-primary/20 blur-3xl animate-blob-drift" />
-      <div className="pointer-events-none absolute bottom-0 left-1/5 h-72 w-72 rounded-full bg-brand-accent/10 blur-3xl animate-blob-drift-slow" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.05]"
@@ -44,10 +42,10 @@ export default function Footer() {
 
       {/* CTA band */}
       <div className="relative border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-          <div className="footer-cta flex flex-col sm:flex-row items-center justify-between gap-5 rounded-[28px] border border-white/10 bg-white/5 px-6 py-6 sm:px-10 sm:py-8 backdrop-blur-sm">
+        <div className="page-frame py-8 sm:py-10">
+          <div className="footer-cta flex flex-col sm:flex-row items-center justify-between gap-5 rounded-xl border border-white/15 bg-white/5 px-6 py-6 sm:px-10 sm:py-8">
             <div className="text-center sm:text-right">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-primary/15 text-brand-primary border border-brand-primary/30 text-xs font-bold mb-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-primary/15 text-[#8ee5d2] border border-white/15 text-xs font-bold mb-3">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>استيراد مباشر — ضمان حقيقي</span>
               </div>
@@ -68,7 +66,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="relative page-frame py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           {/* Brand */}
           <div className="flex flex-col gap-4">
@@ -82,7 +80,7 @@ export default function Footer() {
               />
               <span className="font-sans font-bold text-lg text-white">الحسين للاب توب</span>
             </div>
-            <p className="font-body text-sm text-white/60 leading-relaxed">
+            <p className="font-body text-sm text-white/75 leading-relaxed">
               متخصصون في استيراد وبيع أجهزة اللاب توب الأصلية بأفضل الأسعار في مصر. خدمة ما بعد البيع وضمان على جميع المنتجات.
             </p>
             <div className="flex items-center gap-3 mt-2">
@@ -122,7 +120,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="footer-link group inline-flex items-center gap-1.5 font-body text-sm text-white/60 hover:text-brand-primary transition-colors"
+                    className="footer-link group inline-flex items-center gap-1.5 font-body text-sm text-white/75 hover:text-[#8ee5d2] transition-colors"
                   >
                     <span className="h-1 w-1 rounded-full bg-brand-primary/0 transition-all duration-300 group-hover:bg-brand-primary group-hover:w-2.5" />
                     {link.label}
@@ -141,22 +139,22 @@ export default function Footer() {
             <ul className="space-y-3 mt-3">
               <li className="flex items-start gap-2">
                 <Phone className="w-4 h-4 text-brand-primary mt-0.5 shrink-0" />
-                <span className="font-body text-sm text-white/60">01060169569</span>
+                <span className="font-body text-sm text-white/75">01060169569</span>
               </li>
               <li className="flex items-start gap-2">
                 <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#25D366] mt-0.5 shrink-0 fill-[#25D366]" xmlns="http://www.w3.org/2000/svg">
                   <path d={WHATSAPP_ICON_PATH} />
                 </svg>
-                <a href="https://wa.me/201060169569" className="font-body text-sm text-white/60 hover:text-[#25D366] transition-colors">
+                <a href="https://wa.me/201060169569" className="font-body text-sm text-white/75 hover:text-[#25D366] transition-colors">
                   واتساب: 01060169569                </a>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-brand-primary mt-0.5 shrink-0" />
-                <span className="font-body text-sm text-white/60">القاهرة، مصر</span>
+                <span className="font-body text-sm text-white/75">القاهرة، مصر</span>
               </li>
               <li className="flex items-start gap-2">
                 <Mail className="w-4 h-4 text-brand-primary mt-0.5 shrink-0" />
-                <span className="font-body text-sm text-white/60">elhusseinlaptop@gmail.com</span>
+                <span className="font-body text-sm text-white/75">elhusseinlaptop@gmail.com</span>
               </li>
             </ul>
           </div>

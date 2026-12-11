@@ -1,13 +1,11 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Cairo, Tajawal } from 'next/font/google'
-import SplashScreen from '@/components/SplashScreen'
 import './globals.css'
 
 const cairo = Cairo({
   subsets: ['arabic', 'latin'],
   variable: '--font-cairo',
-  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
 })
 
@@ -19,6 +17,7 @@ const tajawal = Tajawal({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://alhussain-laptops.vercel.app'),
   title: 'الحسين للاب توب - أفضل لاب توبات مستوردة في مصر',
   description:
     'متجر الحسين للاب توب في شبين القناطر — لابتوبات مستوردة (جديدة ومستعملة ومجددة) بأفضل الأسعار وضمان حقيقي، مع إكسسوارات وتقسيط وشحن لجميع المحافظات.',
@@ -53,7 +52,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Pinch-zoom stays enabled (accessibility); the old maximumScale: 1 blocked it.
   themeColor: [
-    { color: '#0A7F7B' },
+    { color: '#0A625C' },
   ],
 }
 
@@ -71,7 +70,6 @@ export default function RootLayout({
         >
           تخطي إلى المحتوى
         </a>
-        <SplashScreen />
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

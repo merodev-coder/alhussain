@@ -5,6 +5,7 @@ import { Settings, Loader2, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import api from '@/lib/api'
 import { Skeleton } from '@/components/ui/skeleton'
+import LoadError from '@/components/load-error'
 
 export default function SettingsTab() {
   const [vodafoneCashNumber, setVodafoneCashNumber] = useState('')
@@ -15,6 +16,8 @@ export default function SettingsTab() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
   const fetchSettings = async () => {
     try {
@@ -25,8 +28,10 @@ export default function SettingsTab() {
       setActiveUploadThingTokenIndex(res.activeUploadThingTokenIndex ?? 0)
       setSenderEmail(res.senderEmail || '')
       setSenderEmailAppPassword(res.senderEmailAppPassword || '')
+      setLoadError(false)
     } catch (err) {
       console.error('Failed to load settings:', err)
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -38,18 +43,11 @@ export default function SettingsTab() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
-    // No validation required - fields are now optional
-
+    if (loading || loadError || saving) return
     setSaving(true)
+    setSaveError('')
+    setSaved(false)
     try {
-      console.log('Saving settings:', {
-        vodafoneCashNumber: vodafoneCashNumber.trim(),
-        instapayNumber: instapayNumber.trim(),
-        activeUploadThingTokenIndex,
-        senderEmail: senderEmail.trim(),
-        senderEmailAppPassword: senderEmailAppPassword.replace(/\s/g, ''),
-      })
-      
       await api.update_settings({
         vodafoneCashNumber: vodafoneCashNumber.trim(),
         instapayNumber: instapayNumber.trim(),
@@ -58,13 +56,11 @@ export default function SettingsTab() {
         senderEmailAppPassword: senderEmailAppPassword.replace(/\s/g, ''),
       })
       
-      console.log('Settings saved successfully')
       setSaved(true)
-      setTimeout(() => setSaved(false), 2000)
     } catch (err) {
       console.error('Failed to save settings:', err)
       const errorMessage = err instanceof Error ? err.message : 'فشل الحفظ'
-      alert(`فشل الحفظ: ${errorMessage}`)
+      setSaveError(errorMessage)
     } finally {
       setSaving(false)
     }
@@ -78,6 +74,8 @@ export default function SettingsTab() {
     </div>
   )
 
+  if (loadError) return <LoadError message="تعذّر تحميل إعدادات المتجر." onRetry={fetchSettings} />
+
   return (
     <div>
       <div className="flex items-center justify-between gap-4 mb-6">
@@ -90,8 +88,10 @@ export default function SettingsTab() {
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
+        {saveError && <p role="alert" className="rounded-lg border border-destructive p-3 text-sm text-destructive">{saveError}</p>}
+        {saved && <p role="status" className="sr-only">تم حفظ الإعدادات</p>}
         {/* Payment Settings */}
-        <div className="bg-canvas border border-hairline rounded-[20px] p-6 shadow-sm max-w-2xl">
+        <div className="bg-canvas border border-hairline rounded-xl p-6 shadow-sm max-w-2xl">
           <h3 className="font-sans font-bold text-ink text-lg mb-4">إعدادات الدفع</h3>
           <div className="space-y-6">
             <div>
@@ -148,7 +148,7 @@ export default function SettingsTab() {
         </div>
 
         {/* Email Settings */}
-        <div className="bg-canvas border border-hairline rounded-[20px] p-6 shadow-sm max-w-2xl">
+        <div className="bg-canvas border border-hairline rounded-xl p-6 shadow-sm max-w-2xl">
           <h3 className="font-sans font-bold text-ink text-lg mb-4">إعدادات البريد الإلكتروني</h3>
           <div className="space-y-6">
             <div>

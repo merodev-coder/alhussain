@@ -1,12 +1,14 @@
 'use client'
 
-import Image from 'next/image'
+import Image from '@/components/catalog-image'
 import { useState } from 'react'
 import { ShoppingCart, PackageSearch, Eye } from 'lucide-react'
 import { useCart } from '@/lib/cart-context'
 import type { Accessory } from '@/lib/types'
 import { cn } from '@/lib/utils'
-import QuickViewModal from '@/components/product-quick-view'
+import dynamic from 'next/dynamic'
+
+const QuickViewModal = dynamic(() => import('@/components/product-quick-view'))
 
 type Props = {
   accessory: Accessory
@@ -20,12 +22,12 @@ export default function AccessoryCard({ accessory, className }: Props) {
   return (
     <div
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-2xl border border-hairline bg-canvas transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-brand-primary/30',
+        'catalog-card group relative flex min-w-0 flex-col overflow-hidden border border-hairline bg-canvas',
         className
       )}
     >
       {/* Image */}
-      <div className="relative aspect-square w-full overflow-hidden bg-surface-1">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-1">
         {accessory.photos?.[0] ? (
           <Image
             src={accessory.photos[0]}
@@ -45,7 +47,7 @@ export default function AccessoryCard({ accessory, className }: Props) {
           onClick={() => setQuickViewOpen(true)}
           aria-label="عرض سريع"
           title="عرض سريع"
-          className="absolute top-2.5 end-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-canvas/95 text-ink opacity-100 shadow-md backdrop-blur-sm transition-all hover:bg-brand-primary hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
+          className="absolute top-2.5 end-2.5 z-20 flex size-9 items-center justify-center rounded-full bg-canvas/95 text-ink opacity-100 shadow-sm transition-all hover:bg-brand-primary hover:text-white sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
         >
           <Eye className="h-4 w-4" />
         </button>
@@ -53,7 +55,7 @@ export default function AccessoryCard({ accessory, className }: Props) {
       </div>
 
       {/* Content */}
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-2.5 sm:p-4">
         {accessory.category && (
           <span className="w-fit rounded-md bg-surface-1 px-2 py-0.5 font-body text-[11px] text-ink-muted">
             {accessory.category}
@@ -61,16 +63,16 @@ export default function AccessoryCard({ accessory, className }: Props) {
         )}
 
         <h3 className="font-sans text-sm font-bold leading-snug text-ink line-clamp-2 sm:text-base">
-          {accessory.name}
+          <bdi>{accessory.name}</bdi>
         </h3>
 
         {accessory.description && (
           <p className="line-clamp-2 font-body text-xs text-ink-muted">{accessory.description}</p>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
           <div className="flex flex-col gap-1">
-            <span className="font-sans text-lg font-extrabold text-ink sm:text-xl">
+            <span className="font-sans text-sm font-extrabold tabular-nums text-ink sm:text-xl">
               {accessory.price.toLocaleString('ar-EG')}
               <span className="ms-1 font-body text-xs font-medium text-ink-muted">ج.م</span>
             </span>
@@ -78,7 +80,7 @@ export default function AccessoryCard({ accessory, className }: Props) {
 
           <button
             onClick={() => addAccessory(accessory)}
-            className="flex shrink-0 items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2.5 font-sans text-xs font-bold text-white transition-transform active:scale-95 hover:bg-brand-primary/90"
+            className="flex shrink-0 items-center gap-1.5 min-h-10 rounded-lg bg-brand-primary px-2.5 py-2 sm:px-4 font-sans text-xs font-bold text-white transition-transform active:scale-95 hover:bg-brand-primary/90"
           >
             <ShoppingCart className="h-3.5 w-3.5" />
             أضف
@@ -86,7 +88,7 @@ export default function AccessoryCard({ accessory, className }: Props) {
         </div>
       </div>
 
-      <QuickViewModal product={accessory} open={quickViewOpen} onOpenChange={setQuickViewOpen} />
+      {quickViewOpen && <QuickViewModal product={accessory} open={quickViewOpen} onOpenChange={setQuickViewOpen} />}
     </div>
   )
 }

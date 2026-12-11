@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react'
 import useSWR from 'swr'
 import { Search, Headphones } from 'lucide-react'
 import StoreLayout from '@/components/store-layout'
+import LoadError from '@/components/load-error'
 import AccessoryCard from '@/components/accessory-card'
 import { fetcher } from '@/lib/fetcher'
 import type { Accessory } from '@/lib/types'
@@ -15,7 +16,7 @@ export default function AccessoriesPage() {
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
 
-  const { data, isLoading } = useSWR<{ items: Accessory[]; total: number; page: number; pages: number }>(
+  const { data, isLoading, error, mutate } = useSWR<{ items: Accessory[]; total: number; page: number; pages: number }>(
     `/api/accessories?page=${page}&search=${encodeURIComponent(search)}`,
     fetcher
   )
@@ -41,11 +42,11 @@ export default function AccessoriesPage() {
 
   return (
     <StoreLayout>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="page-frame py-10">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="font-sans font-bold text-ink text-3xl">الإكسسوارات والملحقات</h1>
+            <h1 className="page-title">الإكسسوارات والملحقات</h1>
             <p className="font-body text-ink-muted text-sm mt-1">
               تصفح تشكيلة واسعة من الحقائب، الماوسات، الشواحن، والسماعات المتميزة
             </p>
@@ -73,7 +74,7 @@ export default function AccessoriesPage() {
             <button
               onClick={() => setSelectedCategory('all')}
               className={cn(
-                'px-4 py-2 rounded-full text-xs font-body font-semibold transition-colors',
+                'min-h-10 px-3 py-2 rounded-lg text-xs font-body font-semibold transition-colors',
                 selectedCategory === 'all'
                   ? 'bg-brand-primary text-white'
                   : 'bg-surface-1 text-ink-muted hover:bg-surface-2'
@@ -86,7 +87,7 @@ export default function AccessoriesPage() {
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={cn(
-                  'px-4 py-2 rounded-full text-xs font-body font-semibold transition-colors',
+                  'min-h-10 px-3 py-2 rounded-lg text-xs font-body font-semibold transition-colors',
                   selectedCategory === cat
                     ? 'bg-brand-primary text-white'
                     : 'bg-surface-1 text-ink-muted hover:bg-surface-2'
@@ -113,7 +114,9 @@ export default function AccessoriesPage() {
               </div>
             ))}
           </div>
-        ) : filtered.length === 0 ? (
+        ) : error && !data ? (
+              <LoadError message="تعذّر تحميل المنتجات." onRetry={() => { void mutate() }} />
+            ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center gap-3">
             <div className="w-16 h-16 rounded-full bg-surface-1 flex items-center justify-center">
               <Headphones className="w-8 h-8 text-ink-muted" />
@@ -135,7 +138,7 @@ export default function AccessoriesPage() {
                 <button
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="px-4 py-2 rounded-full border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50"
+                  className="min-h-10 px-3 py-2 rounded-lg border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50"
                 >
                   السابق
                 </button>
@@ -145,7 +148,7 @@ export default function AccessoriesPage() {
                 <button
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="px-4 py-2 rounded-full border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50"
+                  className="min-h-10 px-3 py-2 rounded-lg border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50"
                 >
                   التالي
                 </button>

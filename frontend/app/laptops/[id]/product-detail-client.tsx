@@ -1,10 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
+import Image from '@/components/catalog-image'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { panelTransition } from '@/lib/motion-presets'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import Link from 'next/link'
 import useSWR from 'swr'
-import { ChevronRight, Minus, Plus, ShoppingCart, CheckCircle, PackagePlus, X } from 'lucide-react'
+import { ChevronRight, Minus, Plus, ShoppingCart, CheckCircle, PackagePlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/lib/cart-context'
 import { fetcher } from '@/lib/fetcher'
@@ -23,6 +26,7 @@ type Props = {
 }
 
 export default function ProductDetailClient({ product, allProducts }: Props) {
+  const reduceMotion = useReducedMotion()
   const [activePhoto, setActivePhoto] = useState(0)
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
@@ -30,7 +34,7 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
   const [showPopupModal, setShowPopupModal] = useState(false)
 
   // Handle empty photos array
-  const photos = product.photos && product.photos.length > 0 ? product.photos : ['/placeholder-laptop.jpg']
+  const photos = product.photos && product.photos.length > 0 ? product.photos : ['/placeholder.jpg']
 
   const { addItem } = useCart()
 
@@ -104,9 +108,9 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
   const stock = stockStyles[product.stockStatus]
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="page-frame py-5 sm:py-9">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-1 font-body text-sm text-ink-muted mb-6">
+      <nav className="flex flex-wrap items-center gap-1 text-sm text-ink-muted mb-6">
         <Link href="/" className="hover:text-brand-primary transition-colors">الرئيسية</Link>
         <ChevronRight className="w-4 h-4 rtl:rotate-180" />
         <Link href="/laptops" className="hover:text-brand-primary transition-colors">اللابتوبات</Link>
@@ -114,30 +118,31 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
         <span className="text-ink truncate max-w-[200px]">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
         {/* Gallery */}
-        <div className="flex flex-col gap-3">
-          <div className="relative aspect-[4/3] rounded-[20px] overflow-hidden bg-surface-1">
-            <Image
-              src={photos[activePhoto]}
-              alt={product.name}
-              fill
-              className="object-cover transition-opacity duration-300"
-            />
+        <div className="min-w-0 flex flex-col gap-3 lg:sticky lg:top-32 lg:self-start">
+          <div className="group relative isolate aspect-[4/3] overflow-hidden rounded-xl border border-hairline bg-surface-1">
+            <AnimatePresence initial={false}>
+              <motion.div key={photos[activePhoto]} initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduceMotion ? undefined : { opacity: 0 }} transition={panelTransition} className="absolute inset-0">
+                <Image src={photos[activePhoto]} alt={product.name} fill sizes="(max-width: 1023px) 96vw, 48vw" className="object-contain p-3 transition-transform duration-300 motion-safe:group-hover:scale-105 sm:p-6" />
+              </motion.div>
+            </AnimatePresence>
             {product.discountBadge && (
-              <span className="absolute top-4 start-4 bg-brand-accent text-white text-sm font-sans font-bold px-3 py-1 rounded-md">
+              <span className="absolute z-10 top-4 start-4 bg-brand-accent text-white text-sm font-sans font-bold px-3 py-1 rounded-md">
                 {product.discountBadge}
               </span>
             )}
           </div>
           {/* Thumbnails */}
-          <div className="flex gap-2">
+          <div className="flex gap-2 overflow-x-auto p-1">
             {photos.map((photo, i) => (
               <button
                 key={i}
+                type="button"
+                aria-pressed={activePhoto === i}
                 onClick={() => setActivePhoto(i)}
                 className={cn(
-                  'w-20 h-16 rounded-xl overflow-hidden border-2 transition-all shrink-0',
+                  'w-16 h-14 sm:w-20 sm:h-16 rounded-md overflow-hidden border-2 transition-all shrink-0',
                   activePhoto === i ? 'border-brand-primary' : 'border-hairline hover:border-brand-primary/50'
                 )}
               >
@@ -148,7 +153,7 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
         </div>
 
         {/* Info */}
-        <div className="flex flex-col gap-5">
+        <div className="min-w-0 flex flex-col gap-5">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className={cn('text-xs font-body font-medium px-3 py-1 rounded-full', stock.className)}>
@@ -160,8 +165,8 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
                 </span>
               )}
             </div>
-            <h1 className="font-sans font-extrabold text-ink text-2xl md:text-3xl leading-snug text-balance">
-              {product.name}
+            <h1 className="page-title break-words">
+              <bdi>{product.name}</bdi>
             </h1>
           </div>
 
@@ -256,11 +261,11 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
 
           {/* Qty + Add to cart */}
           {product.stockStatus !== 'out_of_stock' && (
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 bg-surface-1 rounded-full px-3 py-2 border border-hairline">
+            <div className="purchase-bar sticky bottom-0 z-20 flex items-center gap-2 border-t border-hairline bg-canvas py-2 pb-[max(.5rem,env(safe-area-inset-bottom))] lg:static lg:gap-3">
+              <div className="flex items-center gap-1 rounded-lg border border-hairline bg-surface-1 px-1">
                 <button
                   onClick={() => setQty(q => Math.max(1, q - 1))}
-                  className="w-7 h-7 rounded-full bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
+                  className="size-10 rounded-md bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
                   aria-label="تقليل"
                 >
                   <Minus className="w-3 h-3" />
@@ -268,7 +273,7 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
                 <span className="font-body font-semibold w-6 text-center">{qty}</span>
                 <button
                   onClick={() => setQty(q => q + 1)}
-                  className="w-7 h-7 rounded-full bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
+                  className="size-10 rounded-md bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
                   aria-label="زيادة"
                 >
                   <Plus className="w-3 h-3" />
@@ -279,7 +284,7 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
                 onClick={handleAddToCartClick}
                 size="lg"
                 className={cn(
-                  'flex-1 rounded-full font-sans font-bold h-12 gap-2 active:scale-[0.97] transition-all',
+                  'min-w-0 flex-1 rounded-lg font-sans font-bold h-12 gap-2 active:scale-[0.97] transition-all',
                   added
                     ? 'bg-green-500 hover:bg-green-500 text-white'
                     : 'bg-brand-primary hover:bg-brand-primary/90 text-white'
@@ -309,21 +314,13 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
       </div>
 
       {/* Suggested Addons Popup Dialog */}
-      {showPopupModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setShowPopupModal(false)} />
-          <div className="relative bg-canvas border border-hairline rounded-[24px] w-full max-w-md p-6 shadow-2xl space-y-4">
+      <Dialog open={showPopupModal} onOpenChange={setShowPopupModal}>
+        <DialogContent dir="rtl" className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-4 sm:max-w-md sm:p-6">
             <div className="flex items-center justify-between pb-3 border-b border-hairline">
               <div className="flex items-center gap-2">
                 <PackagePlus className="w-5 h-5 text-brand-primary" />
-                <h3 className="font-sans font-bold text-ink text-base">هل ترغب بإضافة ملحقات للجهاز؟</h3>
+                <DialogTitle className="font-sans font-bold text-ink text-base pe-8">هل ترغب بإضافة ملحقات للجهاز؟</DialogTitle>
               </div>
-              <button
-                onClick={() => setShowPopupModal(false)}
-                className="w-7 h-7 rounded-full hover:bg-surface-1 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
             </div>
 
             <p className="font-body text-xs text-ink-muted">
@@ -374,16 +371,15 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
                 إضافة وإضافة للسلة
               </button>
             </div>
-          </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       {/* Related products */}
       <section className="mt-16">
-        <h2 className="font-sans font-bold text-ink text-2xl mb-6">منتجات مشابهة</h2>
+        <div className="section-heading"><h2>منتجات مشابهة</h2></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {allProducts.filter(p => p.id !== product.id).slice(0, 4).map(p => {
-            const pPhotos = p.photos && p.photos.length > 0 ? p.photos : ['/placeholder-laptop.jpg']
+            const pPhotos = p.photos && p.photos.length > 0 ? p.photos : ['/placeholder.jpg']
             return (
               <Link
                 key={p.id}

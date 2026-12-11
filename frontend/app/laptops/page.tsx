@@ -1,10 +1,12 @@
 'use client'
 
-import { Suspense, useState, useMemo, useEffect } from 'react'
+import { Suspense, useState, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import useSWR from 'swr'
 import { SlidersHorizontal, X, Loader2 } from 'lucide-react'
 import StoreLayout from '@/components/store-layout'
+import LoadError from '@/components/load-error'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import ProductCard from '@/components/product-card'
 import { fetcher } from '@/lib/fetcher'
 import type { Product } from '@/lib/types'
@@ -20,6 +22,7 @@ const STOCK_OPTIONS: { value: Product['stockStatus']; label: string }[] = [
 ]
 
 const PRICE_CEILING = 150000
+const EMPTY_PRODUCTS: Product[] = []
 
 function PillGroup({
   options,
@@ -64,20 +67,25 @@ function LaptopsContent() {
   const searchParams = useSearchParams()
   const searchTerm = (searchParams.get('search') ?? '').trim()
 
-  const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState({ searchTerm, page: 1 })
+  if (pagination.searchTerm !== searchTerm) {
+    setPagination({ searchTerm, page: 1 })
+  }
+  const page = pagination.searchTerm === searchTerm ? pagination.page : 1
+  const setPage = (next: number | ((current: number) => number)) => {
+    setPagination(current => ({
+      searchTerm,
+      page: typeof next === 'function' ? next(current.searchTerm === searchTerm ? current.page : 1) : next,
+    }))
+  }
 
-  // Go back to page 1 whenever the search text changes
-  useEffect(() => {
-    setPage(1)
-  }, [searchTerm])
-
-  const { data, isLoading } = useSWR<{ items: Product[]; total: number; page: number; pages: number }>(
+  const { data, isLoading, error, mutate } = useSWR<{ items: Product[]; total: number; page: number; pages: number }>(
     `/api/products?page=${page}${searchTerm ? `&search=${encodeURIComponent(searchTerm)}` : ''}`,
     fetcher
   )
   const { data: specData } = useSWR<{ id: string; type: string; value: string }[]>('/api/spec-options', fetcher)
 
-  const products = data?.items ?? []
+  const products = data?.items ?? EMPTY_PRODUCTS
   const totalPages = data?.pages || 1
   const specs = useMemo<SpecGroups>(
     () => {
@@ -209,11 +217,11 @@ function LaptopsContent() {
 
   return (
     <StoreLayout>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="page-frame py-10">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="font-sans font-bold text-ink text-3xl">اللابتوبات</h1>
+            <h1 className="page-title">اللابتوبات</h1>
             <p className="font-body text-ink-muted text-sm mt-1">{filtered.length} منتج</p>
             {searchTerm && (
               <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-surface-1 border border-hairline ps-4 pe-2 py-1.5">
@@ -232,7 +240,7 @@ function LaptopsContent() {
           </div>
           <button
             onClick={() => setMobileFiltersOpen(true)}
-            className="lg:hidden flex items-center gap-2 px-4 py-2 rounded-full border border-hairline bg-canvas font-body text-sm text-ink hover:bg-surface-1 transition-colors"
+            className="lg:hidden flex items-center gap-2 min-h-10 px-3 py-2 rounded-lg border border-hairline bg-canvas font-body text-sm text-ink hover:bg-surface-1 transition-colors"
           >
             <SlidersHorizontal className="w-4 h-4" />
             الفلاتر
@@ -243,7 +251,7 @@ function LaptopsContent() {
         <div className="flex gap-8">
           {/* Sidebar – desktop */}
           <aside className="hidden lg:block w-64 shrink-0">
-            <div className="bg-canvas border border-hairline rounded-[20px] p-5 sticky top-24">
+            <div className="bg-canvas border border-hairline rounded-lg p-5 sticky top-32">
               <h3 className="font-sans font-bold text-ink mb-5">الفلاتر</h3>
               {FiltersContent}
             </div>
@@ -255,6 +263,8 @@ function LaptopsContent() {
               <div className="flex items-center justify-center py-24">
                 <Loader2 className="w-8 h-8 text-brand-primary animate-spin" />
               </div>
+            ) : error && !data ? (
+              <LoadError message="تعذّر تحميل المنتجات." onRetry={() => { void mutate() }} />
             ) : filtered.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
                 <div className="w-16 h-16 rounded-full bg-surface-1 flex items-center justify-center">
@@ -298,7 +308,7 @@ function LaptopsContent() {
                     <button
                       onClick={() => setPage(p => Math.max(1, p - 1))}
                       disabled={page === 1}
-                      className="px-4 py-2 rounded-full border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="min-h-10 px-3 py-2 rounded-lg border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       السابق
                     </button>
@@ -308,7 +318,7 @@ function LaptopsContent() {
                     <button
                       onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                       disabled={page === totalPages}
-                      className="px-4 py-2 rounded-full border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="min-h-10 px-3 py-2 rounded-lg border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       التالي
                     </button>
@@ -321,16 +331,9 @@ function LaptopsContent() {
       </div>
 
       {/* Mobile filter bottom sheet */}
-      {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileFiltersOpen(false)} />
-          <div className="absolute bottom-0 start-0 end-0 bg-canvas rounded-t-[30px] p-5 max-h-[80vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="font-sans font-bold text-ink text-lg">الفلاتر</h3>
-              <button onClick={() => setMobileFiltersOpen(false)} className="p-2 rounded-full hover:bg-surface-1">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+        <SheetContent side="bottom" dir="rtl" className="max-h-[85dvh] overflow-y-auto rounded-t-xl p-4 lg:hidden">
+            <SheetTitle className="pe-10 text-base font-bold">الفلاتر</SheetTitle>
             {FiltersContent}
             <button
               onClick={() => setMobileFiltersOpen(false)}
@@ -338,9 +341,8 @@ function LaptopsContent() {
             >
               عرض النتائج ({filtered.length})
             </button>
-          </div>
-        </div>
-      )}
+        </SheetContent>
+      </Sheet>
     </StoreLayout>
   )
 }

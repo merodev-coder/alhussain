@@ -252,18 +252,18 @@ export default function PricelistTab({ onGoToProducts }: { onGoToProducts?: () =
 
       {/* Table */}
       {loading ? (
-        <div className="p-8 text-center bg-canvas border border-hairline rounded-[20px]">
+        <div className="p-8 text-center bg-canvas border border-hairline rounded-xl">
           <RefreshCw className="w-6 h-6 animate-spin mx-auto text-brand-primary mb-2" />
           <p className="font-body text-sm text-ink-muted">جاري تحميل قائمة الأسعار...</p>
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-canvas border border-hairline rounded-[20px] p-8 text-center text-ink-muted">
+        <div className="bg-canvas border border-hairline rounded-xl p-8 text-center text-ink-muted">
           <p className="font-body text-sm">
             لا توجد منتجات ظاهرة حالياً. فعّل ظهور جهاز واحد على الأقل من تاب المنتجات ليظهر هنا.
           </p>
         </div>
       ) : (
-        <div className="bg-canvas border border-hairline rounded-[20px] shadow-sm overflow-hidden">
+        <div className="bg-canvas border border-hairline rounded-xl shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-6 py-4 border-b border-hairline">
             <h3 className="font-sans font-bold text-ink text-lg">
               الأجهزة الظاهرة في القائمة ({filteredItems.length})
@@ -274,8 +274,8 @@ export default function PricelistTab({ onGoToProducts }: { onGoToProducts?: () =
               </p>
             )}
           </div>
-          <div className="overflow-x-auto" dir="ltr">
-            <table className="w-full text-left border-collapse text-sm">
+          <div className="overflow-x-auto" dir="ltr" role="region" aria-label="جدول قائمة الأسعار" tabIndex={0}>
+            <table className="min-w-[40rem] w-full text-start border-collapse text-sm">
               <thead>
                 <tr className="bg-surface-2 text-ink font-semibold text-xs border-b border-hairline">
                   <th className="p-3 w-32 text-center">الصورة</th>

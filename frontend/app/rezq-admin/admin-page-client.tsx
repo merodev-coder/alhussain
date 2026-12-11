@@ -48,8 +48,9 @@ export default function AdminPageClient() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-          <Loader2 className="animate-spin text-brand-primary h-12 w-12" />
+      <div role="status" className="flex items-center justify-center min-h-dvh">
+        <Loader2 aria-hidden="true" className="size-10 animate-spin text-brand-primary motion-reduce:animate-none" />
+        <span className="sr-only">جارٍ التحقق من جلسة الإدارة</span>
         </div>
     )
   }

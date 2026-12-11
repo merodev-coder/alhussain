@@ -1,44 +1,27 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { use } from 'react'
 import { notFound } from 'next/navigation'
+import useSWR from 'swr'
 import StoreLayout from '@/components/store-layout'
+import LoadError from '@/components/load-error'
 import type { Product } from '@/lib/types'
 import ProductDetailClient from './product-detail-client'
 import api from '@/lib/api'
-import { clientLogger } from '@/lib/client-logger'
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const [product, setProduct] = useState<Product | null>(null)
-  const [allProducts, setAllProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+  const { id } = use(params)
+  const validId = Boolean(id && id !== 'undefined')
+  const { data: product, error, isLoading, mutate } = useSWR<Product, Error>(
+    validId ? `/api/products/${encodeURIComponent(id)}` : null,
+    () => api.get_product(id),
+    { shouldRetryOnError: false }
+  )
+  const { data: related } = useSWR(product ? '/api/products?page=1' : null, () => api.get_products())
+  const items = Array.isArray(related) ? related : related?.items ?? []
+  const allProducts = items.filter(item => item.id !== id).slice(0, 3)
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const { id: paramId } = await params
-        if (!paramId || paramId === 'undefined') {
-          clientLogger.error('No product ID provided')
-          setProduct(null)
-          setLoading(false)
-          return
-        }
-        clientLogger.log('Fetching product with ID:', paramId)
-        const [prod, allRes] = await Promise.all([api.get_product(paramId), api.get_products()])
-        setProduct(prod)
-        const items = allRes?.items || (Array.isArray(allRes) ? allRes : [])
-        setAllProducts([prod, ...items.filter(p => p.id !== paramId).slice(0, 3)])
-      } catch (err) {
-        clientLogger.error('Failed to fetch product:', err)
-        setProduct(null)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchData()
-  }, [params])
-
-  if (loading) {
+  if (isLoading) {
     return (
       <StoreLayout>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -65,13 +48,25 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     )
   }
 
+  const missing = error?.message === 'المنتج غير موجود' || error?.message === 'API error: 404'
+  if (!product && error && !missing) {
+    return (
+      <StoreLayout>
+        <div className="page-frame py-10">
+          <h1 className="page-title mb-4">تفاصيل اللابتوب</h1>
+          <LoadError message="تعذّر تحميل تفاصيل اللابتوب." onRetry={() => void mutate()} />
+        </div>
+      </StoreLayout>
+    )
+  }
+
   if (!product) {
     notFound()
   }
 
   return (
     <StoreLayout>
-      <ProductDetailClient product={product} allProducts={allProducts} />
+      <ProductDetailClient key={id} product={product} allProducts={allProducts} />
     </StoreLayout>
   )
 }

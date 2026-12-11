@@ -50,7 +50,7 @@ export default function HomeClient() {
   useEffect(() => {
     let cancelled = false
 
-    api.get_hero_slides().then(setSlides).catch(() => {})
+    api.get_hero_slides().then(data => { if (!cancelled) setSlides(data) }).catch(() => {})
 
     // The backend caps `limit` at 100 per page, so a single call can silently
     // truncate the catalog once the store has more than 100 products. Walk

@@ -1,216 +1,140 @@
-'use client'
+﻿'use client'
 
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ArrowLeft, ArrowRight, Laptop, Pause, Play } from 'lucide-react'
+import CatalogImage from '@/components/catalog-image'
 import type { HeroSlide } from '@/lib/types'
+import { panelTransition } from '@/lib/motion-presets'
 
-const CORNER_CUT = 20
-const clipFor = (cut: number) =>
-  `polygon(${cut}px 0, 100% 0, 100% calc(100% - ${cut}px), calc(100% - ${cut}px) 100%, 0 100%, 0 ${cut}px)`
-
-interface HeroSectionProps {
-  slides?: HeroSlide[]
-}
-
-/**
- * Big image-only slideshow. Cycles through `slide.images` automatically.
- * Purely visual — no headline, badge, subtitle, or button overlay. If the
- * slide has a link, the whole card is clickable.
- */
-function MainSlideshow({ slide }: { slide: HeroSlide }) {
-  const images = slide.images || []
+function HeroArtwork({ slide }: { slide?: HeroSlide }) {
+  const images = slide?.images ?? []
+  const touchStart = useRef<number | null>(null)
   const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(true)
   const [hovered, setHovered] = useState(false)
-  const touchStartX = useRef<number | null>(null)
-  const touchEndX = useRef<number | null>(null)
+  const [focused, setFocused] = useState(false)
+  const reduceMotion = useReducedMotion()
+  const count = images.length
+  const currentIndex = count ? index % count : 0
+  const source = images[currentIndex] || '/promo/editorial-laptop.webp'
 
   useEffect(() => {
-    if (hovered || images.length <= 1) return
-    const timer = setInterval(() => setIndex(i => (i + 1) % images.length), 4500)
-    return () => clearInterval(timer)
-  }, [hovered, images.length])
+    if (reduceMotion || !playing || hovered || focused || count < 2) return
+    const timer = window.setInterval(() => setIndex(current => (current + 1) % count), 5500)
+    return () => window.clearInterval(timer)
+  }, [count, hovered, focused, playing, reduceMotion])
 
-  const goNext = useCallback(() => setIndex(i => (i + 1) % images.length), [images.length])
-  const goPrev = useCallback(() => setIndex(i => (i - 1 + images.length) % images.length), [images.length])
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX
-  }
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndX.current = e.touches[0].clientX
-  }
-  const handleTouchEnd = () => {
-    if (touchStartX.current === null || touchEndX.current === null) return
-    const diff = touchStartX.current - touchEndX.current
-    const minSwipe = 40
-    // RTL: swiping left moves to next, swiping right moves to previous.
-    if (diff > minSwipe) goNext()
-    else if (diff < -minSwipe) goPrev()
-    touchStartX.current = null
-    touchEndX.current = null
-  }
-
-  if (images.length === 0) {
-    return (
-      <div
-        className="h-full w-full bg-surface-2 ring-1 ring-hairline"
-        style={{ clipPath: clipFor(CORNER_CUT) }}
-      />
-    )
-  }
-
-  const body = (
-    <div
-      className="relative h-full w-full overflow-hidden shadow-2xl ring-1 ring-white/10 bg-surface-2"
-      style={{ clipPath: clipFor(CORNER_CUT) }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-    >
-      {images.map((src, i) => (
-        <div
-          key={`${src}-${i}`}
-          className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-            i === index ? 'opacity-100 z-10' : 'opacity-0 z-0'
-          }`}
-        >
-          <Image
-            src={src}
-            alt="الحسين للاب توب"
-            fill
-            sizes="(max-width: 1024px) 100vw, 65vw"
-            priority={i === 0}
-            className="object-cover object-center"
-          />
-        </div>
-      ))}
-
-      {images.length > 1 && (
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5">
-          {images.map((_, i) => (
-            <button
-              key={i}
-              onClick={e => {
-                e.preventDefault()
-                setIndex(i)
-              }}
-              aria-label={`صورة ${i + 1}`}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/70'
-              }`}
-            />
-          ))}
-        </div>
-      )}
-
-      {images.length > 1 && (
-        <>
-          <button
-            onClick={e => {
-              e.preventDefault()
-              goPrev()
-            }}
-            aria-label="السابق"
-            className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-md items-center justify-center text-white transition-all border border-white/15"
-          >
-            ‹
-          </button>
-          <button
-            onClick={e => {
-              e.preventDefault()
-              goNext()
-            }}
-            aria-label="التالي"
-            className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-md items-center justify-center text-white transition-all border border-white/15"
-          >
-            ›
-          </button>
-        </>
-      )}
-    </div>
-  )
-
-  if (slide.buttonLink) {
-    return (
-      <Link href={slide.buttonLink} className="block h-full w-full">
-        {body}
-      </Link>
-    )
-  }
-  return body
-}
-
-/** Smaller side card: a single image only, no caption. */
-function SideCard({ slide }: { slide: HeroSlide }) {
-  const image = slide.images?.[0]
-  const content = (
-    <div
-      className="group relative h-full w-full overflow-hidden shadow-xl ring-1 ring-white/10 bg-surface-2"
-      style={{ clipPath: clipFor(14) }}
-    >
-      {image && (
-        <Image
-          src={image}
-          alt="الحسين للاب توب"
+  const artwork = (
+    <AnimatePresence initial={false}>
+      <motion.div
+        key={source}
+        initial={{ opacity: reduceMotion ? 1 : 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: reduceMotion ? 1 : 0 }}
+        transition={reduceMotion ? { duration: 0 } : panelTransition}
+        className="absolute inset-0"
+      >
+        <CatalogImage
+          src={source}
+          alt={slide?.headline || (slide ? 'عرض من الحسين للاب توب' : '')}
           fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 30vw"
-          className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+          loading={currentIndex === 0 ? 'eager' : undefined}
+          fetchPriority={!slide ? 'high' : undefined}
+          sizes="(min-width: 1536px) 850px, (min-width: 1024px) 55vw, 100vw"
+          className={slide ? 'object-contain' : 'object-cover'}
         />
-      )}
-    </div>
+      </motion.div>
+    </AnimatePresence>
   )
-
-  if (slide.buttonLink) {
-    return (
-      <Link href={slide.buttonLink} className="block h-full w-full">
-        {content}
-      </Link>
-    )
-  }
-  return content
-}
-
-export default function HeroSection({ slides = [] }: HeroSectionProps) {
-  const activeSlides = slides.filter(s => s.isActive).sort((a, b) => a.order - b.order)
-
-  const mainSlide = activeSlides[0]
-  const sideSlides = activeSlides.slice(1, 3)
-
-  // Nothing configured in the dashboard yet — don't render an empty hero block.
-  if (!mainSlide) return null
 
   return (
-    <section className="relative w-full overflow-hidden select-none bg-transparent">
-      <div className="relative pt-4 pb-6 sm:pt-10 sm:pb-12">
-        <div className="mx-auto w-[90%] max-w-[1600px]">
-          <div className="grid grid-cols-1 lg:grid-cols-[65fr_35fr] gap-3 sm:gap-5 h-auto lg:h-[520px]">
-            {/* Big slideshow card — animates in first as soon as the hero paints */}
-            <div className="h-[280px] sm:h-[420px] lg:h-full animate-hero-card-in">
-              <MainSlideshow slide={mainSlide} />
-            </div>
-
-            {/* Two smaller cards — side-by-side under the main image on mobile, stacked next to it on desktop.
-                Staggered slightly after the main card so the three images feel like they're
-                arriving one after another rather than popping in all at once. */}
-            {sideSlides.length > 0 && (
-              <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-5 h-[160px] sm:h-[200px] lg:h-full">
-                {sideSlides.map((s, idx) => (
-                  <div
-                    key={s.id}
-                    className="h-full animate-hero-card-in"
-                    style={{ animationDelay: `${150 + idx * 150}ms` }}
-                  >
-                    <SideCard slide={s} />
-                  </div>
-                ))}
-              </div>
+    <div
+      className="hero-artwork"
+      onTouchStart={event => { touchStart.current = event.touches[0].clientX }}
+      onTouchCancel={() => { touchStart.current = null }}
+      onTouchEnd={event => {
+        const start = touchStart.current
+        touchStart.current = null
+        if (start === null || count < 2) return
+        const distance = start - event.changedTouches[0].clientX
+        if (Math.abs(distance) < 45) return
+        setIndex((currentIndex + (distance > 0 ? 1 : -1) + count) % count)
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+      }}
+    >
+      {slide?.buttonLink ? (
+        <Link href={slide.buttonLink} aria-label={slide.buttonText || slide.headline || 'تصفح العرض'} className="absolute inset-0">
+          {artwork}
+        </Link>
+      ) : artwork}
+      {count > 1 && (
+        <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 sm:inset-x-5 sm:bottom-5">
+          <div className="flex gap-1 rounded-lg bg-[#102521] p-1 text-white">
+            <button type="button" className="hero-control" aria-label="الصورة السابقة" onClick={() => setIndex((currentIndex + count - 1) % count)}>
+              <ArrowRight size={17} />
+            </button>
+            <button type="button" className="hero-control" aria-label="الصورة التالية" onClick={() => setIndex((currentIndex + 1) % count)}>
+              <ArrowLeft size={17} />
+            </button>
+            {!reduceMotion && (
+              <button type="button" className="hero-control" aria-label={playing ? 'إيقاف العرض التلقائي' : 'تشغيل العرض التلقائي'} onClick={() => setPlaying(!playing)}>
+                {playing ? <Pause size={16} /> : <Play size={16} />}
+              </button>
             )}
           </div>
+          <span aria-live={playing && !hovered && !focused && !reduceMotion ? 'off' : 'polite'} className="rounded-md bg-[#102521] px-3 py-2 text-sm tabular-nums text-white" dir="ltr">
+            {currentIndex + 1} / {count}
+          </span>
         </div>
+      )}
+    </div>
+  )
+}
+
+export default function HeroSection({ slides = [] }: { slides?: HeroSlide[] }) {
+  const activeSlides = slides.filter(slide => slide.isActive && slide.images?.length).sort((a, b) => a.order - b.order)
+  const [mainSlide, ...otherSlides] = activeSlides
+
+  return (
+    <section className="page-frame py-4 sm:py-7">
+      <div className="hero-campaign">
+        <div className="hero-copy">
+          <div className="flex items-center gap-2 text-sm font-bold text-[#83e2cf]">
+            <Laptop size={19} aria-hidden="true" />
+            الحسين للاب توب
+          </div>
+          <h1>لابتوب يناسب<br /> طريقة شغلك.</h1>
+          <p className="max-w-sm text-base leading-relaxed text-[#c3d4ce] sm:text-lg">
+            لابتوبات مستوردة للأعمال والجرافيك، وإكسسوارات تكمل جهازك.
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <Link href="/laptops" className="hero-primary">تصفح اللابتوبات <ArrowLeft size={17} aria-hidden="true" /></Link>
+            <Link href="/accessories" className="hero-secondary">الإكسسوارات</Link>
+          </div>
+        </div>
+        <HeroArtwork key={mainSlide?.id} slide={mainSlide} />
       </div>
+      {otherSlides.length > 0 && (
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:gap-4">
+          {otherSlides.slice(0, 2).map(slide => {
+            const photo = (
+              <div className="relative aspect-[2.35] overflow-hidden rounded-lg bg-surface-2 sm:rounded-xl">
+                <CatalogImage src={slide.images[0]} alt={slide.headline || 'عرض من الحسين للاب توب'} fill sizes="(max-width: 1536px) 50vw, 720px" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+              </div>
+            )
+            return slide.buttonLink
+              ? <Link key={slide.id} href={slide.buttonLink} className="group block">{photo}</Link>
+              : <div key={slide.id}>{photo}</div>
+          })}
+        </div>
+      )}
     </section>
   )
 }

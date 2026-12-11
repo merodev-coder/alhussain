@@ -24,7 +24,7 @@ const TILES: PromoTile[] = [
 export default function PromoBannerGrid() {
   return (
     <Reveal direction="scale" className="w-full py-8 sm:py-10">
-      <div className="w-full px-2 sm:px-4">
+      <div className="page-frame">
         <div
           className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-[420px] lg:grid-cols-[1fr_1fr_2fr] lg:grid-rows-2"
           style={{

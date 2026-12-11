@@ -1,19 +1,22 @@
 'use client'
 
-import Image from 'next/image'
+import Image from '@/components/catalog-image'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { feedbackSpring, panelTransition } from '@/lib/motion-presets'
 import Link from 'next/link'
 import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
 import { useCart } from '@/lib/cart-context'
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQty, total } = useCart()
 
+  const reduceMotion = useReducedMotion()
+
   return (
     <Sheet open={isOpen} onOpenChange={open => !open && closeCart()}>
-      <SheetContent side="right" className="w-full sm:w-[420px] flex flex-col p-0 bg-canvas border-s border-hairline">
-        <SheetHeader className="px-5 py-4 border-b border-hairline">
+      <SheetContent side="right" dir="rtl" className="!w-full !max-w-md gap-0 flex flex-col p-0 bg-canvas border-s border-hairline">
+        <SheetHeader className="ps-4 pe-16 py-4 border-b border-hairline">
           <SheetTitle className="font-sans font-bold text-ink text-lg text-start">
             سلة التسوق
             {items.length > 0 && (
@@ -30,31 +33,34 @@ export default function CartDrawer() {
               <ShoppingBag className="w-8 h-8 text-ink-muted" />
             </div>
             <p className="font-body text-ink-muted text-center">سلتك فارغة</p>
-            <Button
+            <Link
+              href="/laptops"
               onClick={closeCart}
-              className="rounded-full bg-brand-primary text-white hover:bg-brand-primary/90"
+              className="inline-flex min-h-11 items-center rounded-lg bg-brand-primary px-4 font-bold text-white hover:bg-brand-primary/90"
             >
               تصفح المنتجات
-            </Button>
+            </Link>
           </div>
         ) : (
           <>
             {/* Items */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-              {items.map((item, idx) => {
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 space-y-2.5 sm:px-5">
+              <AnimatePresence initial={false}>
+              {items.map(item => {
                 const addonsPrice = (item.selectedAddons || []).reduce((sum, a) => sum + a.price * a.qty, 0)
                 const unitPrice = item.product.price + addonsPrice
                 const lineTotal = unitPrice * item.qty
+                const lineId = item.product.id + ':' + (item.selectedAddons || []).map(addon => addon.addonId + ':' + addon.qty).sort().join(',')
 
                 return (
-                  <div key={`${item.product.id}-${idx}`} className="flex gap-3 bg-surface-1 rounded-[20px] p-3">
-                    <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-canvas relative">
+                  <motion.div key={lineId} layout={!reduceMotion} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -5 }} transition={panelTransition} className="flex gap-2.5 rounded-lg border border-hairline bg-surface-1 p-2.5">
+                    <div className="size-14 sm:size-20 rounded-md overflow-hidden shrink-0 bg-canvas relative">
                       {item.product.photos?.[0] ? (
                         <Image
                           src={item.product.photos[0]}
                           alt={item.product.name}
                           fill
-                          className="object-cover"
+                          sizes="80px" className="object-contain"
                         />
                       ) : (
                         <div className="w-full h-full bg-surface-2" />
@@ -85,45 +91,44 @@ export default function CartDrawer() {
                       <div className="flex items-center gap-2 mt-auto">
                         <button
                           onClick={() => updateQty(item.product.id, item.qty - 1)}
-                          className="w-7 h-7 rounded-full bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
+                          className="size-9 shrink-0 rounded-md bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
                           aria-label="تقليل"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
-                        <span className="font-body font-semibold text-sm w-6 text-center">{item.qty}</span>
+                        <motion.span key={item.qty} initial={reduceMotion ? false : { scale: 0.8 }} animate={{ scale: 1 }} transition={feedbackSpring} className="min-w-5 text-center text-sm font-bold tabular-nums" aria-live="polite">{item.qty}</motion.span>
                         <button
                           onClick={() => updateQty(item.product.id, item.qty + 1)}
-                          className="w-7 h-7 rounded-full bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
+                          className="size-9 shrink-0 rounded-md bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
                           aria-label="زيادة"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                         <button
                           onClick={() => removeItem(item.product.id)}
-                          className="ms-auto w-7 h-7 rounded-full bg-red-50 flex items-center justify-center hover:bg-red-100 transition-colors"
+                          className="ms-auto size-9 shrink-0 rounded-md bg-red-50 flex items-center justify-center hover:bg-red-100 transition-colors"
                           aria-label="حذف"
                         >
                           <Trash2 className="w-3 h-3 text-red-500" />
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 )
               })}
+              </AnimatePresence>
             </div>
 
             {/* Footer */}
             <div className="px-5 py-4 border-t border-hairline space-y-3 bg-canvas">
               <div className="flex items-center justify-between">
                 <span className="font-body text-ink-muted">الإجمالي</span>
-                <span className="font-sans font-bold text-xl text-ink">
+                <span className="font-sans font-bold text-xl tabular-nums text-ink">
                   {total.toLocaleString('ar-EG')} ج.م
                 </span>
               </div>
-              <Link href="/checkout" onClick={closeCart}>
-                <Button className="w-full rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-sans font-bold py-3 h-12">
-                  إتمام الطلب
-                </Button>
+              <Link href="/checkout" onClick={closeCart} className="flex min-h-12 w-full items-center justify-center rounded-lg bg-brand-primary px-3 font-sans font-bold text-white hover:bg-brand-primary/90">
+                إتمام الطلب
               </Link>
               <button
                 onClick={closeCart}

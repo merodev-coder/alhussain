@@ -1,7 +1,12 @@
 'use client'
 
+import AdminDialog from './admin-dialog'
+
 import { useState, useMemo, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { LayoutGroup, motion, useReducedMotion } from 'framer-motion'
+import { PanelRightClose, PanelRightOpen, ArrowLeft } from 'lucide-react'
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { panelTransition } from '@/lib/motion-presets'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -34,21 +39,34 @@ import {
 import type { Order } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { clientLogger } from '@/lib/client-logger'
-import ProductsTab from './products-tab'
-import PricelistTab from './pricelist-tab'
-import AddonsTab from './addons-tab'
-import AccessoriesTab from './accessories-tab'
-import ShippingTab from './shipping-tab'
-import InventoryTab from './inventory-tab'
-import PaymentsTab from './payments-tab'
-import SettingsTab from './settings-tab'
-import HeroSlidesTab from './hero-slides-tab'
-import CategoriesTab from './categories-tab'
+
 import { DashboardTutorial } from './dashboard-tutorial'
 import { dashboardTutorials } from './dashboardTutorials'
+import dynamic from 'next/dynamic'
 import { Skeleton } from '@/components/ui/skeleton'
 import api from '@/lib/api'
 import { Sparkles } from 'lucide-react'
+
+function TabLoading() {
+  return (
+    <div role="status" aria-label="جاري التحميل" className="space-y-3">
+      <Skeleton className="h-9 w-40" />
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-24 w-full" />
+    </div>
+  )
+}
+
+const ProductsTab = dynamic(() => import('./products-tab'), { loading: TabLoading })
+const PricelistTab = dynamic(() => import('./pricelist-tab'), { loading: TabLoading })
+const AddonsTab = dynamic(() => import('./addons-tab'), { loading: TabLoading })
+const AccessoriesTab = dynamic(() => import('./accessories-tab'), { loading: TabLoading })
+const ShippingTab = dynamic(() => import('./shipping-tab'), { loading: TabLoading })
+const InventoryTab = dynamic(() => import('./inventory-tab'), { loading: TabLoading })
+const PaymentsTab = dynamic(() => import('./payments-tab'), { loading: TabLoading })
+const SettingsTab = dynamic(() => import('./settings-tab'), { loading: TabLoading })
+const HeroSlidesTab = dynamic(() => import('./hero-slides-tab'), { loading: TabLoading })
+const CategoriesTab = dynamic(() => import('./categories-tab'), { loading: TabLoading })
 
 interface AdminDashboardProps {
   onLogout: () => void
@@ -124,14 +142,14 @@ function StatCard({
   return (
     <div
       className={cn(
-        'rounded-[20px] border border-hairline p-5 flex flex-col gap-1',
-        accent ? 'bg-brand-primary text-white' : 'bg-canvas'
+        'rounded-lg border border-hairline p-3 sm:p-5 flex flex-col gap-1 min-w-0',
+        accent ? 'bg-inverse-canvas text-white' : 'bg-canvas'
       )}
     >
       <p className={cn('font-body text-xs', accent ? 'text-white/70' : 'text-ink-muted')}>{label}</p>
-      <p className={cn('font-sans font-extrabold text-3xl', accent ? 'text-white' : 'text-ink')}>{value}</p>
+      <p className={cn('font-sans font-extrabold text-xl tabular-nums sm:text-3xl', accent ? 'text-white' : 'text-ink')}>{value}</p>
       {sub && (
-        <p className={cn('font-body text-xs', accent ? 'text-white/60' : 'text-ink-muted')}>{sub}</p>
+        <p className={cn('font-body text-xs', accent ? 'text-white/75' : 'text-ink-muted')}>{sub}</p>
       )}
     </div>
   )
@@ -192,19 +210,16 @@ function OrderDetailModal({
   const expectedTransferAmount = order.isCashOnDelivery ? (order.depositAmount || 0) : order.total
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-canvas rounded-[24px] border border-hairline w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
+    <AdminDialog title="تفاصيل الطلب" onClose={onClose} className="sm:max-w-3xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline sticky top-0 bg-canvas z-10">
+        <div className="flex items-center justify-between px-3 sm:px-6 py-3 border-b border-hairline sticky top-0 bg-canvas z-10">
           <h2 className="font-sans font-bold text-ink text-lg">
             طلب رقم <span className="text-brand-primary">{order.orderNumber || order.id}</span>
           </h2>
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center transition-colors"
-            aria-label="إغلاق"
-          >
+            aria-label="إغلاق">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -231,7 +246,7 @@ function OrderDetailModal({
           </div>
 
           {/* Customer Info */}
-          <div className="bg-surface-1 rounded-[20px] p-4 space-y-3">
+          <div className="bg-surface-1 rounded-xl p-4 space-y-3">
             <h3 className="font-sans font-bold text-ink text-sm">بيانات العميل</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex items-center gap-2">
@@ -266,7 +281,7 @@ function OrderDetailModal({
           </div>
 
           {/* Payment Information */}
-          <div className="bg-surface-1 rounded-[20px] p-4 space-y-3">
+          <div className="bg-surface-1 rounded-xl p-4 space-y-3">
             <h3 className="font-sans font-bold text-ink text-sm">معلومات الدفع</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <div>
@@ -307,7 +322,7 @@ function OrderDetailModal({
 
           {/* Receipt Photo */}
           {order.depositPhotoUrl && (
-            <div className="bg-surface-1 rounded-[20px] p-4 space-y-3">
+            <div className="bg-surface-1 rounded-xl p-4 space-y-3">
               <h3 className="font-sans font-bold text-ink text-sm">صورة إيصال التحويل</h3>
               <div
                 onClick={() => setReceiptImage(order.depositPhotoUrl!)}
@@ -362,7 +377,7 @@ function OrderDetailModal({
 
           {/* Payment Verification Actions */}
           {order.paymentStatus === 'pending_verification' && (
-            <div className="bg-surface-1 rounded-[20px] p-4 space-y-3">
+            <div className="bg-surface-1 rounded-xl p-4 space-y-3">
               <h3 className="font-sans font-bold text-ink text-sm">مراجعة الدفع</h3>
               <p className="font-body text-xs text-ink-muted">
                 تحقق من المبلغ المحول ({expectedTransferAmount.toLocaleString('ar-EG')} ج.م) مع الإيصال المرفق، ثم تأكد أو ارفض الدفع.
@@ -413,44 +428,23 @@ function OrderDetailModal({
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Receipt Image Modal */}
       {receiptImage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/80" onClick={() => setReceiptImage(null)} />
-          <div className="relative bg-canvas p-2 rounded-2xl max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
-            <div className="flex items-center justify-between p-2">
-              <a
-                href={receiptImage}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-body text-brand-primary hover:underline flex items-center gap-1"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                فتح الصورة الأصلية
-              </a>
-              <button
-                onClick={() => setReceiptImage(null)}
-                className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="relative w-full h-[70vh]">
-              <Image src={receiptImage} alt="إيصال الدفع" fill className="object-contain" />
-            </div>
+        <AdminDialog title="إيصال الدفع" onClose={() => setReceiptImage(null)} className="sm:max-w-2xl p-2">
+          <div className="flex items-center justify-between p-2">
+            <a href={receiptImage} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">
+              <ExternalLink size={16} aria-hidden="true" /> فتح الصورة الأصلية
+            </a>
+            <button type="button" aria-label="إغلاق" onClick={() => setReceiptImage(null)} className="grid size-10 place-items-center rounded-lg hover:bg-surface-1"><X size={18} /></button>
           </div>
-        </div>
+          <div className="relative h-[65dvh] w-full"><Image src={receiptImage} alt="إيصال الدفع" sizes="640px" fill className="object-contain" /></div>
+        </AdminDialog>
       )}
-    </div>
+    </AdminDialog>
   )
 }
 
-// ─── Orders Tab ───────────────────────────────────────────────────────────────
-
 function OrdersTab() {
-  const [allOrders, setAllOrders] = useState<Order[]>([]) // All orders for client-side search
+  const [allOrders, setAllOrders] = useState<Order[]>([])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'all'>('all')
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
@@ -593,7 +587,7 @@ function OrdersTab() {
       </div>
 
       {/* Table */}
-      <div className="bg-canvas border border-hairline rounded-[20px] overflow-hidden">
+      <div className="bg-canvas border border-hairline rounded-xl overflow-hidden">
         {/* Table Header */}
         <div className="hidden md:grid grid-cols-[auto_1fr_1fr_auto_auto_auto] gap-4 px-5 py-3 bg-surface-1 border-b border-hairline text-xs font-body font-semibold text-ink-muted">
           <span>رقم الطلب</span>
@@ -685,7 +679,7 @@ function OrdersTab() {
 
 // ─── Dashboard Tab ────────────────────────────────────────────────────────────
 
-function DashboardTab() {
+function DashboardTab({ onNavigate }: { onNavigate: (tab: 'orders' | 'products' | 'inventory') => void }) {
   const [stats, setStats] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string>('')
@@ -776,13 +770,29 @@ function DashboardTab() {
 
   return (
     <div>
-      <h2 className="font-sans font-bold text-ink text-2xl mb-6">لوحة التحكم</h2>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="font-sans text-xl font-extrabold sm:text-2xl">لوحة التحكم</h2>
+          <p className="mt-1 text-sm text-ink-muted">تابع المبيعات والطلبات وتوفر المنتجات.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {([
+            ['orders', 'عرض الطلبات'],
+            ['products', 'إدارة المنتجات'],
+            ['inventory', 'عرض المخزون'],
+          ] as const).map(([tab, label]) => (
+            <button type="button" key={tab} onClick={() => onNavigate(tab)} className="action-link">
+              {label} <ArrowLeft size={14} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4 mb-6">
         <StatCard
           label="إجمالي الإيرادات"
-          value={`${(stats_.totalRevenue / 1000).toFixed(0)}K`}
+          value={stats_.totalRevenue.toLocaleString('ar-EG')}
           sub="ج.م"
           accent
         />
@@ -791,12 +801,36 @@ function DashboardTab() {
         <StatCard label="تم الشحن" value={stats_.ordersByStatus.shipped} sub="في الطريق" />
       </div>
 
+      <section aria-label="توزيع الطلبات حسب الحالة" className="mb-6 rounded-lg border border-hairline bg-canvas p-4 sm:p-5">
+        <h3 className="mb-4 font-bold">توزيع الطلبات حسب الحالة</h3>
+        <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+          {STATUS_FLOW.map(status => {
+            const amount = stats_.ordersByStatus[status] ?? 0
+            const ratio = stats_.totalOrders ? Math.min(amount / stats_.totalOrders, 1) : 0
+            return (
+              <li key={status}>
+                <div className="mb-1 flex justify-between gap-2 text-sm"><StatusBadge status={status} /><bdi>{amount.toLocaleString('ar-EG')}</bdi></div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+                  <motion.div
+                    initial={false}
+                    animate={{ scaleX: ratio }}
+                    transition={panelTransition}
+                    className="h-full origin-right rounded-full bg-brand-primary"
+                  />
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
       {/* Recent orders */}
-      <div className="bg-canvas border border-hairline rounded-[20px] overflow-hidden">
+      <div className="bg-canvas border border-hairline rounded-xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
           <h3 className="font-sans font-bold text-ink">أحدث الطلبات</h3>
         </div>
         <div className="divide-y divide-hairline">
+          {!stats_.recentOrders?.length && <p className="p-5 text-sm text-ink-muted">لا توجد طلبات حديثة.</p>}
           {(stats_.recentOrders || []).slice(0, 5).map((order: any) => (
             <div key={order.id} className="flex items-center gap-4 px-5 py-4">
               <div className="flex-1 min-w-0">
@@ -818,7 +852,7 @@ function DashboardTab() {
       </div>
 
       {/* Products overview */}
-      <div className="mt-6 bg-canvas border border-hairline rounded-[20px] overflow-hidden">
+      <div className="mt-6 bg-canvas border border-hairline rounded-xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
           <h3 className="font-sans font-bold text-ink">المنتجات المتوفرة</h3>
           <span className="font-body text-xs text-ink-muted">
@@ -872,10 +906,11 @@ function DashboardTab() {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
-  const router = useRouter()
   const [activeTab, setActiveTab] = useState<(typeof NAV_ITEMS)[number]['id']>('dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const currentPage = NAV_ITEMS.find(item => item.id === activeTab)
+  const [collapsed, setCollapsed] = useState(false)
+  const reduceMotion = useReducedMotion()
+  const currentPage = NAV_ITEMS.find(item => item.id === activeTab)!
 
   const handleLogout = async () => {
     try {
@@ -889,119 +924,95 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
     }
   }
 
-  const SidebarContent = (
-    <nav className="flex flex-col h-full">
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-sidebar-border">
-        <Image
-          src="/logo.jpeg"
-          alt="الحسين للاب توب"
-          width={36}
-          height={36}
-          className="rounded-xl object-cover"
-        />
-        <div>
-          <p className="font-sans font-bold text-white text-sm leading-tight">الحسين للاب توب</p>
-          <p className="font-body text-xs text-white/50">لوحة الإدارة</p>
-        </div>
+  const sidebar = (compact: boolean, layoutId: string) => (
+    <nav aria-label="أقسام الإدارة" className="flex h-full min-h-0 flex-col text-white">
+      <div className={cn('flex shrink-0 items-center gap-3 border-b border-white/10 py-4', compact ? 'justify-center px-2' : 'px-4')}>
+        <Image src="/logo.jpeg" alt="" width={38} height={38} className="size-9 shrink-0 rounded-md object-cover" />
+        {!compact && <div className="min-w-0"><p className="truncate text-sm font-extrabold">الحسين للاب توب</p><p className="text-xs text-white/70">لوحة الإدارة</p></div>}
       </div>
-
-      {/* Nav */}
-      <div className="flex-1 px-3 py-4 space-y-1">
-        {NAV_ITEMS.map(item => {
-          const Icon = item.icon
-          return (
+      <LayoutGroup id={layoutId}>
+        <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
             <button
-              key={item.id}
-              onClick={() => {
-                setActiveTab(item.id)
-                setSidebarOpen(false)
-              }}
-              className={cn(
-                'w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-body text-sm transition-colors text-start',
-                activeTab === item.id
-                  ? 'bg-brand-primary text-white font-semibold'
-                  : 'text-white/60 hover:bg-white/8 hover:text-white'
-              )}
+              key={id}
+              type="button"
+              aria-current={activeTab === id ? 'page' : undefined}
+              aria-label={label}
+              title={compact ? label : undefined}
+              onClick={() => { setActiveTab(id); setSidebarOpen(false) }}
+              className={cn('relative isolate flex min-h-10 w-full items-center gap-3 rounded-lg text-start text-sm font-bold hover:bg-white/10', compact ? 'justify-center px-2' : 'px-3', activeTab === id ? 'text-[#a4f0df]' : 'text-white/80')}
             >
-              <Icon className="w-4 h-4 shrink-0" />
-              {item.label}
+                {activeTab === id && (
+                <motion.span
+                  aria-hidden="true"
+                  layoutId={reduceMotion ? undefined : 'active'}
+                  transition={panelTransition}
+                  className="absolute inset-0 -z-10 rounded-lg border border-[#579789]/40 bg-[#24463e]"
+                />
+              )}
+              <Icon size={17} className="shrink-0" aria-hidden="true" />
+              {!compact && <span className="truncate">{label}</span>}
             </button>
-          )
-        })}
-      </div>
-
-      {/* Footer */}
-      <div className="px-3 py-4 border-t border-sidebar-border space-y-1">
-        <Link
-          href="/"
-          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-body text-sm text-white/60 hover:bg-white/8 hover:text-white transition-colors"
-        >
-          <ExternalLink className="w-4 h-4 shrink-0" />
-          عرض المتجر
+          ))}
+        </div>
+      </LayoutGroup>
+      <div className="shrink-0 space-y-1 border-t border-white/10 p-2.5">
+        <Link href="/" aria-label="عرض المتجر" title={compact ? 'عرض المتجر' : undefined} className={cn('flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm text-white/80 hover:bg-white/10', compact && 'justify-center')}>
+          <ExternalLink size={17} className="shrink-0" aria-hidden="true" />
+          {!compact && 'عرض المتجر'}
         </Link>
-        <button
-          onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-body text-sm text-white/60 hover:bg-white/8 hover:text-white transition-colors"
-        >
-          <LogOut className="w-4 h-4 shrink-0" />
-          تسجيل الخروج
+        <button type="button" onClick={handleLogout} aria-label="تسجيل الخروج" title={compact ? 'تسجيل الخروج' : undefined} className={cn('flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-white/80 hover:bg-white/10', compact && 'justify-center')}>
+          <LogOut size={17} className="shrink-0" aria-hidden="true" />
+          {!compact && 'تسجيل الخروج'}
         </button>
       </div>
     </nav>
   )
 
   return (
-    <div className="flex h-screen bg-surface-1 overflow-hidden font-body">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-60 bg-inverse-canvas shrink-0">
-        {SidebarContent}
+    <div className="flex h-dvh overflow-hidden bg-surface-1">
+      <aside className={cn('hidden shrink-0 overflow-hidden bg-inverse-canvas transition-[width] duration-300 lg:block', collapsed ? 'w-[4.5rem]' : 'w-[14.5rem]')}>
+        {sidebar(collapsed, 'desktop-admin')}
       </aside>
 
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative w-64 h-full bg-inverse-canvas">
-            {SidebarContent}
-          </aside>
-        </div>
-      )}
-
-      {/* Main area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Topbar */}
-        <header className="min-h-14 border-b border-hairline bg-canvas flex items-center justify-between gap-2 px-3 py-2 sm:px-6 shrink-0">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex min-h-[4.25rem] shrink-0 items-center justify-between gap-2 border-b border-hairline bg-canvas px-2.5 py-2 sm:px-6">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <button
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden shrink-0 p-2 rounded-full hover:bg-surface-1 transition-colors"
-              aria-label="القائمة"
+              type="button"
+              onClick={() => setCollapsed(value => !value)}
+              aria-label={collapsed ? 'توسيع القائمة' : 'طي القائمة'}
+              aria-expanded={!collapsed}
+              className="hidden size-10 shrink-0 place-items-center rounded-lg hover:bg-surface-1 lg:grid"
             >
-              <Menu className="w-5 h-5 text-ink" />
+              {collapsed ? <PanelRightOpen size={19} /> : <PanelRightClose size={19} />}
             </button>
-            <h1 className="font-sans font-bold text-ink text-base">
-              {currentPage?.label ?? 'الإدارة'}
-            </h1>
-            {currentPage && (
-              <DashboardTutorial
-                key={currentPage.id}
-                url={currentPage.tutorialUrl}
-                pageTitle={currentPage.label}
-              />
-            )}
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-brand-primary flex items-center justify-center">
-              <span className="font-sans font-bold text-white text-xs">م</span>
+            <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+              <SheetTrigger aria-label="القائمة" className="grid size-10 shrink-0 place-items-center rounded-lg hover:bg-surface-1 lg:hidden">
+                <Menu size={20} aria-hidden="true" />
+              </SheetTrigger>
+              <SheetContent side="right" dir="rtl" className="!z-[65] !w-[min(85vw,19rem)] gap-0 border-white/10 bg-inverse-canvas p-0 text-white [&_[data-slot=sheet-close]]:hover:bg-white/10">
+                <SheetTitle className="sr-only">أقسام الإدارة</SheetTitle>
+                {sidebar(false, 'mobile-admin')}
+              </SheetContent>
+            </Sheet>
+            <div className="min-w-0">
+              <p className="hidden text-[11px] font-bold text-ink-muted sm:block">لوحة الإدارة</p>
+              <h1 className="font-sans text-sm font-extrabold leading-snug sm:text-lg">{currentPage.label}</h1>
             </div>
-            <span className="hidden sm:block font-body text-sm text-ink">المسؤول</span>
           </div>
+          <DashboardTutorial key={currentPage.id} url={currentPage.tutorialUrl} pageTitle={currentPage.label} />
         </header>
 
-        {/* Content */}
-        <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
-          {activeTab === 'dashboard' && <DashboardTab />}
+        <main id="main-content" tabIndex={-1} className="admin-workspace min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-5 outline-none sm:px-6 lg:px-8">
+          <motion.div
+            key={activeTab}
+            initial={reduceMotion ? false : { opacity: 0.7 }}
+            animate={{ opacity: 1 }}
+            transition={panelTransition}
+            className="mx-auto max-w-[100rem]"
+          >
+          {activeTab === 'dashboard' && <DashboardTab onNavigate={setActiveTab} />}
           {activeTab === 'hero' && <HeroSlidesTab />}
           {activeTab === 'categories' && <CategoriesTab />}
           {activeTab === 'payments' && <PaymentsTab />}
@@ -1013,6 +1024,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
           {activeTab === 'shipping' && <ShippingTab />}
           {activeTab === 'pricelist' && <PricelistTab onGoToProducts={() => setActiveTab('products')} />}
           {activeTab === 'settings' && <SettingsTab />}
+          </motion.div>
         </main>
       </div>
     </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import Image from '@/components/catalog-image'
 import Link from 'next/link'
 import { useState } from 'react'
 import { Cpu, MemoryStick, HardDrive, Monitor, ShoppingCart, X, ArrowUpLeft, Zap } from 'lucide-react'
@@ -67,12 +67,12 @@ export default function QuickViewModal({ product, open, onOpenChange }: Props) {
         <button
           onClick={() => onOpenChange(false)}
           aria-label="إغلاق"
-          className="absolute left-3 top-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-canvas/90 text-ink shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-1"
+          className="absolute end-3 top-3 z-30 flex size-11 items-center justify-center rounded-full bg-canvas/90 text-ink shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-1"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <div className="grid max-h-[85vh] grid-cols-1 overflow-y-auto sm:grid-cols-2 sm:overflow-visible">
+        <div className="grid max-h-[85dvh] grid-cols-1 overflow-y-auto sm:grid-cols-2 ">
           {/* Gallery */}
           <div className="flex flex-col gap-3 bg-surface-1 p-5 sm:p-6">
             <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-canvas">

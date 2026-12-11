@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useCart } from '@/lib/cart-context'
-import type { ShippingRate, PaymentMethod } from '@/lib/types'
+import type { ShippingRate } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import api from '@/lib/api'
 import { clientLogger } from '@/lib/client-logger'
@@ -78,19 +78,22 @@ export default function CheckoutClient() {
   const [isLoading, setIsLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string>('')
   const [initialLoading, setInitialLoading] = useState(true)
+  const [checkoutDataError, setCheckoutDataError] = useState(false)
+  const [retryingCheckoutData, setRetryingCheckoutData] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
 
   useEffect(() => {
-    // Fetch shipping rates
-    api.get_shipping_rates()
-      .then(res => setShippingRates(res || []))
-      .catch(() => {})
-
-    // Fetch settings (phone numbers)
-    api.get_settings()
-      .then(res => setSettings(res))
-      .catch(() => {})
-      .finally(() => setInitialLoading(false))
-  }, [])
+    let active = true
+    void Promise.allSettled([api.get_shipping_rates(), api.get_settings()]).then(([rates, storeSettings]) => {
+      if (!active) return
+      if (rates.status === 'fulfilled') setShippingRates(rates.value || [])
+      if (storeSettings.status === 'fulfilled') setSettings(storeSettings.value)
+      setCheckoutDataError(rates.status === 'rejected' || storeSettings.status === 'rejected')
+      setInitialLoading(false)
+      setRetryingCheckoutData(false)
+    })
+    return () => { active = false }
+  }, [loadAttempt])
 
   const currentShippingRate = shippingRates.find(r => r.governorate === form.governorate)
   const shippingCost = form.deliveryMethod === 'shipping' && currentShippingRate ? currentShippingRate.cost : 0
@@ -102,7 +105,7 @@ export default function CheckoutClient() {
 
   const paymentPhoneNumber = form.paymentMethod === 'vodafone_cash' ? settings?.vodafoneCashNumber : settings?.instapayNumber
 
-  const set = (field: keyof FormData, value: any) => {
+  const set = <Field extends keyof FormData>(field: Field, value: FormData[Field]) => {
     setForm(prev => ({ ...prev, [field]: value }))
     if (errors[field]) setErrors(prev => ({ ...prev, [field]: undefined }))
   }
@@ -142,14 +145,19 @@ export default function CheckoutClient() {
     uploadReceipt(file).catch(() => {})
   }
 
+  const submitLock = useRef(false)
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (submitLock.current || submitted || (form.deliveryMethod === 'shipping' && checkoutDataError)) return
     const errs = validate(form)
     if (Object.keys(errs).length > 0) {
       setErrors(errs)
+      requestAnimationFrame(() => document.getElementById(Object.keys(errs)[0])?.focus())
       return
     }
 
+    submitLock.current = true
     setIsLoading(true)
     setSubmitError('')
 
@@ -197,15 +205,18 @@ export default function CheckoutClient() {
       clientLogger.error('Order error:', error)
       setSubmitError(error instanceof Error ? error.message : 'حدث خطأ في إرسال الطلب')
     } finally {
+      submitLock.current = false
       setIsLoading(false)
     }
   }
 
   if (initialLoading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="animate-spin text-brand-primary h-12 w-12" />
+      <div className="page-frame max-w-[75rem] py-6 sm:py-10">
+        <h1 className="page-title">إتمام الطلب</h1>
+        <div role="status" className="flex items-center justify-center gap-3 py-20 text-ink-muted">
+          <Loader2 aria-hidden="true" className="size-6 animate-spin text-brand-primary motion-reduce:animate-none" />
+          جارٍ تحميل بيانات الشحن والدفع…
         </div>
       </div>
     )
@@ -217,7 +228,7 @@ export default function CheckoutClient() {
         <div className="w-16 h-16 rounded-full bg-surface-1 flex items-center justify-center">
           <Store className="w-8 h-8 text-ink-muted" />
         </div>
-        <h2 className="font-sans font-bold text-ink text-xl">السلة فارغة</h2>
+        <h1 className="page-title">السلة فارغة</h1>
         <p className="font-body text-ink-muted text-sm">أضف منتجات للسلة أولاً قبل إتمام الطلب.</p>
         <Link href="/laptops">
           <Button className="rounded-full bg-brand-primary text-white hover:bg-brand-primary/90 font-sans font-bold">
@@ -235,14 +246,18 @@ export default function CheckoutClient() {
           <CheckCircle className="w-10 h-10 text-green-500" />
         </div>
         <div>
-          <h2 className="font-sans font-extrabold text-ink text-2xl mb-2">تم استلام طلبك بنجاح!</h2>
+          <h1 className="page-title mb-2">تم استلام طلبك بنجاح!</h1>
           <p className="font-body text-ink-muted">
             رقم الطلب: <span className="font-bold text-brand-primary font-sans">{orderId}</span>
           </p>
         </div>
         <div className="bg-surface-1 rounded-[20px] p-6 w-full text-start space-y-2">
           <p className="font-body text-ink leading-relaxed">
-            شكراً لك! الطلب الآن <strong>قيد المراجعة والتحقق من الدفع</strong>. سيتواصل معك فريقنا عبر <strong>واتساب أو الهاتف</strong> لتأكيد التحويل وموعد التوصيل.
+            {form.deliveryMethod === 'pickup' ? (
+              <>اخترت <strong>الاستلام من المتجر</strong>. احتفظ برقم الطلب لتسهيل المتابعة مع فريقنا.</>
+            ) : (
+              <>شكراً لك! الطلب الآن <strong>قيد المراجعة والتحقق من الدفع</strong>. سيتواصل معك فريقنا عبر <strong>واتساب أو الهاتف</strong> لتأكيد التحويل وموعد التوصيل.</>
+            )}
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 w-full">
@@ -276,57 +291,63 @@ export default function CheckoutClient() {
         <span className="text-ink">إتمام الطلب</span>
       </nav>
 
-      <h1 className="font-sans font-bold text-ink text-3xl mb-8">إتمام الطلب والدفع</h1>
+      <h1 className="page-title mb-6">إتمام الطلب والدفع</h1>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <form onSubmit={handleSubmit} noValidate className="checkout-flow">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-8">
           {/* Form */}
-          <div className="lg:col-span-2 flex flex-col gap-6">
+          <div className="min-w-0 flex flex-col gap-4 sm:gap-6">
             {/* Personal info */}
-            <div className="bg-canvas border border-hairline rounded-[20px] p-6">
+            <div className="bg-canvas border border-hairline rounded-xl p-3.5 sm:p-6">
               <h2 className="font-sans font-bold text-ink text-lg mb-5">1. بيانات التواصل</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="name" className="font-body text-sm text-ink">الاسم الكامل *</Label>
                   <Input
-                    id="name"
+                    id="name" autoComplete="name"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? "name-error" : undefined}
                     placeholder="مثال: أحمد محمد"
                     value={form.name}
                     onChange={e => set('name', e.target.value)}
-                    className={cn('rounded-xl border-hairline focus-visible:ring-[#0EA8A3]/30 font-body', errors.name && 'border-red-400')}
+                    className={cn('h-11 rounded-lg border-hairline focus-visible:ring-brand-primary/30 font-body', errors.name && 'border-red-400')}
                   />
-                  {errors.name && <p className="font-body text-xs text-red-500">{errors.name}</p>}
+                  {errors.name && <p id="name-error" className="text-xs text-red-700">{errors.name}</p>}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="phone" className="font-body text-sm text-ink">رقم الهاتف *</Label>
                   <Input
-                    id="phone"
+                    id="phone" type="tel" autoComplete="tel-national"
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? "phone-error" : undefined}
                     placeholder="01xxxxxxxxx"
                     value={form.phone}
                     onChange={e => set('phone', e.target.value)}
-                    className={cn('rounded-xl border-hairline focus-visible:ring-[#0EA8A3]/30 font-body', errors.phone && 'border-red-400')}
+                    className={cn('h-11 rounded-lg border-hairline focus-visible:ring-brand-primary/30 font-body', errors.phone && 'border-red-400')}
                     inputMode="tel"
                   />
-                  {errors.phone && <p className="font-body text-xs text-red-500">{errors.phone}</p>}
+                  {errors.phone && <p id="phone-error" className="text-xs text-red-700">{errors.phone}</p>}
                 </div>
                 <div className="space-y-1.5 sm:col-span-2">
                   <Label htmlFor="email" className="font-body text-sm text-ink">البريد الإلكتروني *</Label>
                   <Input
-                    id="email"
+                    id="email" autoComplete="email"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? "email-error" : undefined}
                     type="email"
                     placeholder="example@email.com"
                     value={form.email}
                     onChange={e => set('email', e.target.value)}
-                    className={cn('rounded-xl border-hairline focus-visible:ring-[#0EA8A3]/30 font-body', errors.email && 'border-red-400')}
+                    className={cn('h-11 rounded-lg border-hairline focus-visible:ring-brand-primary/30 font-body', errors.email && 'border-red-400')}
                     dir="ltr"
                   />
-                  {errors.email && <p className="font-body text-xs text-red-500">{errors.email}</p>}
+                  {errors.email && <p id="email-error" className="text-xs text-red-700">{errors.email}</p>}
                 </div>
               </div>
             </div>
 
             {/* Delivery method */}
-            <div className="bg-canvas border border-hairline rounded-[20px] p-6">
+            <div className="bg-canvas border border-hairline rounded-xl p-3.5 sm:p-6">
               <h2 className="font-sans font-bold text-ink text-lg mb-5">2. طريقة الاستلام والعنوان</h2>
               <div className="grid grid-cols-2 gap-3 mb-5">
                 {([
@@ -336,9 +357,10 @@ export default function CheckoutClient() {
                   <button
                     key={opt.value}
                     type="button"
+                    aria-pressed={form.deliveryMethod === opt.value}
                     onClick={() => set('deliveryMethod', opt.value)}
                     className={cn(
-                      'flex flex-col items-center gap-2 p-4 rounded-[20px] border-2 transition-all',
+                      'flex flex-col items-center gap-2 p-3 rounded-lg border-2 transition-all',
                       form.deliveryMethod === opt.value
                         ? 'border-brand-primary bg-surface-2'
                         : 'border-hairline bg-canvas hover:bg-surface-1'
@@ -354,10 +376,23 @@ export default function CheckoutClient() {
 
               {form.deliveryMethod === 'shipping' && (
                 <div className="space-y-4">
+                  {checkoutDataError && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-hairline bg-surface-1 p-3">
+                      <p role="alert" className="text-sm text-ink">تعذّر تحميل بيانات الشحن أو الدفع.</p>
+                      <Button type="button" variant="outline" disabled={retryingCheckoutData} onClick={() => {
+                        setRetryingCheckoutData(true)
+                        setLoadAttempt(attempt => attempt + 1)
+                      }}>
+                        {retryingCheckoutData ? 'جارٍ التحميل…' : 'إعادة المحاولة'}
+                      </Button>
+                    </div>
+                  )}
                   <div className="space-y-1.5">
                     <Label htmlFor="governorate" className="font-body text-sm text-ink">المحافظة *</Label>
                     <select
                       id="governorate"
+                    aria-invalid={Boolean(errors.governorate)}
+                    aria-describedby={errors.governorate ? "governorate-error" : undefined}
                       value={form.governorate}
                       onChange={e => set('governorate', e.target.value)}
                       className={cn(
@@ -373,19 +408,21 @@ export default function CheckoutClient() {
                         </option>
                       ))}
                     </select>
-                    {errors.governorate && <p className="font-body text-xs text-red-500">{errors.governorate}</p>}
+                    {errors.governorate && <p id="governorate-error" className="text-xs text-red-700">{errors.governorate}</p>}
                   </div>
 
                   <div className="space-y-1.5">
                     <Label htmlFor="address" className="font-body text-sm text-ink">العنوان التفصيلي *</Label>
                     <Input
-                      id="address"
+                      id="address" autoComplete="street-address"
+                    aria-invalid={Boolean(errors.address)}
+                    aria-describedby={errors.address ? "address-error" : undefined}
                       placeholder="مثال: شارع التحرير، مبنى 5، شقة 12"
                       value={form.address}
                       onChange={e => set('address', e.target.value)}
-                      className={cn('rounded-xl border-hairline focus-visible:ring-[#0EA8A3]/30 font-body', errors.address && 'border-red-400')}
+                      className={cn('h-11 rounded-lg border-hairline focus-visible:ring-brand-primary/30 font-body', errors.address && 'border-red-400')}
                     />
-                    {errors.address && <p className="font-body text-xs text-red-500">{errors.address}</p>}
+                    {errors.address && <p id="address-error" className="text-xs text-red-700">{errors.address}</p>}
                   </div>
                 </div>
               )}
@@ -404,7 +441,7 @@ export default function CheckoutClient() {
 
             {/* Payment Method Section - only for shipping */}
             {form.deliveryMethod === 'shipping' && (
-              <div className="bg-canvas border border-hairline rounded-[20px] p-6">
+              <div className="bg-canvas border border-hairline rounded-xl p-3.5 sm:p-6">
                 <h2 className="font-sans font-bold text-ink text-lg mb-5">3. طريقة الدفع</h2>
 
                 {/* Transfer method selection */}
@@ -461,7 +498,7 @@ export default function CheckoutClient() {
                   <div className="p-3 bg-canvas rounded-xl border border-hairline">
                     <p className="font-body text-xs text-ink-muted mb-1">الرقم المخصص للتحويل:</p>
                     <p className="font-sans font-bold text-lg text-brand-primary dir-ltr text-start">
-                      {paymentPhoneNumber || 'جاري التحميل...'}
+                      {paymentPhoneNumber || 'رقم التحويل غير متاح'}
                     </p>
                   </div>
                   <div className="p-3 bg-canvas rounded-xl border border-hairline">
@@ -500,7 +537,7 @@ export default function CheckoutClient() {
                       <input
                         type="file"
                         accept="image/*"
-                        className="hidden"
+                        id="depositFile" aria-invalid={Boolean(errors.depositFile)} aria-describedby={errors.depositFile ? "receipt-error" : undefined} className="sr-only"
                         onChange={e => handleFileSelected(e.target.files?.[0] ?? null)}
                       />
                     </label>
@@ -511,7 +548,7 @@ export default function CheckoutClient() {
                           <Loader2 className="w-4 h-4 animate-spin text-brand-primary" />
                           <span>جاري رفع الصورة... {uploadProgress}%</span>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-surface-2 overflow-hidden">
+                        <div className="h-1.5 w-full rounded-full bg-surface-2 overflow-hidden" role="progressbar" aria-label="رفع إيصال التحويل" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}>
                           <div
                             className="h-full bg-brand-primary transition-all duration-200"
                             style={{ width: `${Math.max(5, uploadProgress)}%` }}
@@ -520,16 +557,16 @@ export default function CheckoutClient() {
                       </div>
                     )}
                     {uploadState === 'done' && (
-                      <p className="mt-2 flex items-center gap-1.5 font-body text-xs text-green-600">
+                      <p role="status" className="mt-2 flex items-center gap-1.5 text-xs text-green-700">
                         <CheckCircle className="w-4 h-4" /> تم رفع الصورة بنجاح
                       </p>
                     )}
                     {uploadState === 'error' && (
-                      <p className="mt-2 font-body text-xs text-red-500">
+                      <p role="alert" className="mt-2 text-xs text-red-700">
                         تعذّر رفع الصورة — سنحاول مرة أخرى عند إرسال الطلب، أو اختر الصورة من جديد.
                       </p>
                     )}
-                    {errors.depositFile && <p className="font-body text-xs text-red-500 mt-1">{errors.depositFile}</p>}
+                    {errors.depositFile && <p id="receipt-error" className="mt-1 text-xs text-red-700">{errors.depositFile}</p>}
                   </div>
                 </div>
               </div>
@@ -537,8 +574,8 @@ export default function CheckoutClient() {
           </div>
 
           {/* Order summary */}
-          <div className="lg:col-span-1">
-            <div className="bg-canvas border border-hairline rounded-[20px] p-6 sticky top-24 shadow-sm">
+          <div className="min-w-0">
+            <div className="bg-canvas border border-hairline rounded-xl p-3.5 sm:p-6 lg:sticky lg:top-32 shadow-sm">
               <h2 className="font-sans font-bold text-ink text-lg mb-4">ملخص الطلب</h2>
               <div className="space-y-4 mb-4 max-h-80 overflow-y-auto pe-1">
                 {items.map((item, idx) => {
@@ -605,15 +642,15 @@ export default function CheckoutClient() {
               </div>
 
               {submitError && (
-                <div className="bg-red-100 border border-red-300 rounded-xl p-3 my-4">
+                <div className="bg-red-100 border border-red-300 rounded-xl p-3 my-4" role="alert">
                   <p className="font-body text-xs text-red-700">{submitError}</p>
                 </div>
               )}
 
               <Button
                 type="submit"
-                disabled={isLoading}
-                className="w-full mt-5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-sans font-bold h-12 active:scale-[0.97] transition-transform disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isLoading || submitted || (form.deliveryMethod === 'shipping' && checkoutDataError)}
+                className="w-full mt-5 rounded-lg bg-brand-primary hover:bg-brand-primary/90 text-white font-sans font-bold h-12 active:scale-[0.97] transition-transform disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -624,6 +661,7 @@ export default function CheckoutClient() {
                   'تأكيد وإرسال الطلب'
                 )}
               </Button>
+              <a href="https://wa.me/201060169569" target="_blank" rel="noreferrer" className="mt-2 flex min-h-10 items-center justify-center text-center text-sm font-bold text-brand-primary underline underline-offset-4 sm:hidden">تحتاج مساعدة؟ تواصل معنا</a>
               <p className="font-body text-xs text-ink-muted text-center mt-3">
                 تأكيد مجاني وسيتواصل معك موظف المبيعات لإنهاء الدفع
               </p>

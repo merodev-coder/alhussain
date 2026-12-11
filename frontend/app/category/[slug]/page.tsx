@@ -5,12 +5,15 @@ import useSWR from 'swr'
 import { notFound } from 'next/navigation'
 import { PackageSearch, SlidersHorizontal } from 'lucide-react'
 import StoreLayout from '@/components/store-layout'
+import LoadError from '@/components/load-error'
 import AccessoryCard from '@/components/accessory-card'
 import { fetcher } from '@/lib/fetcher'
 import type { Accessory } from '@/lib/types'
 import { CATEGORY_PAGE_META, CATEGORY_PAGE_SLUGS, type CategoryPageSlug } from '@/lib/category-routes'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
+
+const EMPTY_ACCESSORIES: Accessory[] = []
 
 function isCategorySlug(value: string): value is CategoryPageSlug {
   return (CATEGORY_PAGE_SLUGS as readonly string[]).includes(value)
@@ -23,7 +26,7 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
     notFound()
   }
 
-  return <CategoryPageContent slug={slug} />
+  return <CategoryPageContent key={slug} slug={slug} />
 }
 
 function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
@@ -31,12 +34,12 @@ function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
   const [page, setPage] = useState(1)
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('all')
 
-  const { data, isLoading } = useSWR<{ items: Accessory[]; total: number; page: number; pages: number }>(
+  const { data, isLoading, error, mutate } = useSWR<{ items: Accessory[]; total: number; page: number; pages: number }>(
     `/api/accessories?homeSection=${slug}&page=${page}&limit=24`,
     fetcher
   )
 
-  const items = data?.items ?? []
+  const items = data?.items ?? EMPTY_ACCESSORIES
   const totalPages = data?.pages || 1
 
   const subCategories = useMemo(() => {
@@ -57,10 +60,10 @@ function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
 
   return (
     <StoreLayout>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="page-frame py-10">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="font-sans font-bold text-ink text-3xl">{meta.title}</h1>
+          <h1 className="page-title">{meta.title}</h1>
           <p className="font-body text-ink-muted text-sm mt-1.5 max-w-2xl">{meta.description}</p>
         </div>
 
@@ -72,9 +75,11 @@ function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
               تصفية:
             </span>
             <button
+              type="button"
+              aria-pressed={selectedSubCategory === 'all'}
               onClick={() => setSelectedSubCategory('all')}
               className={cn(
-                'px-4 py-2 rounded-full text-xs font-body font-semibold transition-colors',
+                'min-h-10 px-3 py-2 rounded-lg text-xs font-body font-semibold transition-colors',
                 selectedSubCategory === 'all'
                   ? 'bg-brand-primary text-white'
                   : 'bg-surface-1 text-ink-muted hover:bg-surface-2'
@@ -85,9 +90,11 @@ function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
             {subCategories.map(cat => (
               <button
                 key={cat}
+                type="button"
+                aria-pressed={selectedSubCategory === cat}
                 onClick={() => setSelectedSubCategory(cat)}
                 className={cn(
-                  'px-4 py-2 rounded-full text-xs font-body font-semibold transition-colors',
+                  'min-h-10 px-3 py-2 rounded-lg text-xs font-body font-semibold transition-colors',
                   selectedSubCategory === cat
                     ? 'bg-brand-primary text-white'
                     : 'bg-surface-1 text-ink-muted hover:bg-surface-2'
@@ -114,7 +121,9 @@ function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
               </div>
             ))}
           </div>
-        ) : filtered.length === 0 ? (
+        ) : error && !data ? (
+              <LoadError message="تعذّر تحميل المنتجات." onRetry={() => { void mutate() }} />
+            ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
             <div className="w-16 h-16 rounded-full bg-surface-1 flex items-center justify-center">
               <PackageSearch className="w-8 h-8 text-ink-muted" />
@@ -137,7 +146,7 @@ function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
                 <button
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="px-4 py-2 rounded-full border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50"
+                  className="min-h-10 px-3 py-2 rounded-lg border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50"
                 >
                   السابق
                 </button>
@@ -147,7 +156,7 @@ function CategoryPageContent({ slug }: { slug: CategoryPageSlug }) {
                 <button
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="px-4 py-2 rounded-full border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50"
+                  className="min-h-10 px-3 py-2 rounded-lg border border-hairline font-body text-sm text-ink hover:bg-surface-1 disabled:opacity-50"
                 >
                   التالي
                 </button>

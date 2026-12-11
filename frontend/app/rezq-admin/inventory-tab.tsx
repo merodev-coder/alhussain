@@ -1,5 +1,7 @@
 'use client'
 
+import AdminDialog from './admin-dialog'
+
 import { useState, useEffect } from 'react'
 import {
   Download,
@@ -149,7 +151,7 @@ export default function InventoryTab() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 mb-6 bg-canvas border border-hairline p-4 rounded-[20px]">
+      <div className="flex flex-wrap items-center gap-3 mb-6 bg-canvas border border-hairline p-4 rounded-xl">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-ink-muted" />
           <span className="font-body text-xs font-semibold text-ink-muted">تصفية حسب:</span>
@@ -181,8 +183,8 @@ export default function InventoryTab() {
       {error && <div className="p-4 mb-4 bg-red-100 text-red-700 rounded-xl text-sm">{error}</div>}
 
       {/* Table */}
-      <div className="bg-canvas border border-hairline rounded-[20px] overflow-hidden shadow-sm">
-        <table className="w-full text-start border-collapse">
+      <div role="region" aria-label="جدول الجرد والمخزون" tabIndex={0} className="max-w-full overflow-x-auto rounded-xl border border-hairline bg-canvas">
+        <table className="min-w-[38rem] w-full text-start border-collapse">
           <thead>
             <tr className="bg-surface-1 border-b border-hairline text-xs font-body font-semibold text-ink-muted">
               <th className="px-5 py-3 text-start">المنتج / الإضافة</th>
@@ -247,12 +249,10 @@ export default function InventoryTab() {
 
       {/* Adjust Modal */}
       {selectedItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setSelectedItem(null)} />
-          <div className="relative bg-canvas border border-hairline rounded-[24px] w-full max-w-md p-6 shadow-2xl">
+        <AdminDialog title="تعديل المخزون" onClose={() => setSelectedItem(null)} className="sm:max-w-md p-4 sm:p-6" preventOutside>
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-hairline">
               <h3 className="font-sans font-bold text-ink text-lg">تعديل المخزون يدويًا</h3>
-              <button onClick={() => setSelectedItem(null)} className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center">
+              <button onClick={() => setSelectedItem(null)} className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center" aria-label="إغلاق">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -324,18 +324,15 @@ export default function InventoryTab() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </AdminDialog>
       )}
 
       {/* Audit Logs Modal */}
       {showLogsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setShowLogsModal(false)} />
-          <div className="relative bg-canvas border border-hairline rounded-[24px] w-full max-w-3xl max-h-[85vh] overflow-y-auto p-6 shadow-2xl">
+        <AdminDialog title="سجل المخزون" onClose={() => setShowLogsModal(false)} className="sm:max-w-3xl p-4 sm:p-6">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-hairline">
               <h3 className="font-sans font-bold text-ink text-lg">سجل جرد وتعديلات المخزون</h3>
-              <button onClick={() => setShowLogsModal(false)} className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center">
+              <button onClick={() => setShowLogsModal(false)} className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center" aria-label="إغلاق">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -363,8 +360,7 @@ export default function InventoryTab() {
                 ))}
               </div>
             )}
-          </div>
-        </div>
+          </AdminDialog>
       )}
     </div>
   )

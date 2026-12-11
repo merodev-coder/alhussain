@@ -1,5 +1,7 @@
 'use client'
 
+import AdminDialog from './admin-dialog'
+
 import { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import {
@@ -288,8 +290,8 @@ export default function AccessoriesTab() {
 
       {error && <div className="p-4 mb-4 bg-red-100 text-red-700 rounded-xl text-sm">{error}</div>}
 
-      <div className="bg-canvas border border-hairline rounded-[20px] overflow-hidden shadow-sm">
-        <table className="w-full text-start border-collapse">
+      <div role="region" aria-label="جدول الإكسسوارات" tabIndex={0} className="max-w-full overflow-x-auto rounded-xl border border-hairline bg-canvas">
+        <table className="min-w-[38rem] w-full text-start border-collapse">
           <thead>
             <tr className="bg-surface-1 border-b border-hairline text-xs font-body font-semibold text-ink-muted">
               <th className="px-5 py-3 text-start">الصورة</th>
@@ -419,9 +421,7 @@ export default function AccessoriesTab() {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setIsModalOpen(false)} />
-          <div className="relative bg-canvas border border-hairline rounded-[24px] w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+        <AdminDialog title="بيانات الإكسسوار" onClose={() => setIsModalOpen(false)} className="sm:max-w-xl p-4 sm:p-6" preventOutside>
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-hairline">
               <h3 className="font-sans font-bold text-ink text-lg">
                 {editingId ? 'تعديل المنتج' : 'منتج جديد'}
@@ -429,7 +429,7 @@ export default function AccessoriesTab() {
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center"
-              >
+               aria-label="إغلاق">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -554,8 +554,7 @@ export default function AccessoriesTab() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </AdminDialog>
       )}
     </div>
   )

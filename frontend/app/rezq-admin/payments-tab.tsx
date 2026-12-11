@@ -1,5 +1,7 @@
 'use client'
 
+import AdminDialog from './admin-dialog'
+
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import {
@@ -86,7 +88,7 @@ export default function PaymentsTab() {
       {error && <div className="p-4 mb-4 bg-red-100 text-red-700 rounded-xl text-sm">{error}</div>}
 
       {orders.length === 0 ? (
-        <div className="bg-canvas border border-hairline rounded-[20px] p-12 text-center text-ink-muted">
+        <div className="bg-canvas border border-hairline rounded-xl p-12 text-center text-ink-muted">
           <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-3" />
           <h3 className="font-sans font-bold text-ink text-lg mb-1">لا توجد مدفوعات معلقة</h3>
           <p className="font-body text-sm text-ink-muted">جميع الطلبات الحالية تمت مراجعة إيصالات دفعها.</p>
@@ -96,7 +98,7 @@ export default function PaymentsTab() {
           {orders.map(order => (
             <div
               key={order.id}
-              className="bg-canvas border border-hairline rounded-[24px] p-6 shadow-sm flex flex-col justify-between gap-4"
+              className="bg-canvas border border-hairline rounded-xl p-6 shadow-sm flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-hairline mb-4">
@@ -215,9 +217,7 @@ export default function PaymentsTab() {
 
       {/* Image Modal */}
       {selectedPhoto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/80" onClick={() => setSelectedPhoto(null)} />
-          <div className="relative bg-canvas p-2 rounded-2xl max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+        <AdminDialog title="إيصال الدفع" onClose={() => setSelectedPhoto(null)} className="sm:max-w-2xl p-2">
             <div className="flex items-center justify-between p-2">
               <a
                 href={selectedPhoto}
@@ -231,15 +231,14 @@ export default function PaymentsTab() {
               <button
                 onClick={() => setSelectedPhoto(null)}
                 className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center"
-              >
+               aria-label="إغلاق">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="relative w-full h-[70vh]">
               <Image src={selectedPhoto} alt="إيصال الدفع" fill className="object-contain" />
             </div>
-          </div>
-        </div>
+          </AdminDialog>
       )}
     </div>
   )

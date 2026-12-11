@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Search, X, Calendar, Layers, Download, ImageOff } from 'lucide-react'
 import { api } from '@/lib/api'
+import LoadError from '@/components/load-error'
 import { splitCpu, splitGpu, formatPrice } from '@/lib/pricelist-format'
 
 interface LiveLaptopItem {
@@ -28,6 +29,8 @@ export default function PriceListView() {
   const [items, setItems] = useState<LiveLaptopItem[]>([])
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [pdfReady, setPdfReady] = useState<boolean | null>(null)
   const [pdfDate, setPdfDate] = useState<string | null>(null)
 
@@ -40,15 +43,22 @@ export default function PriceListView() {
   }, [search])
 
   useEffect(() => {
+    let active = true
     setLoading(true)
+    setLoadFailed(false)
     api
       .get_pricelist_live()
       .then(data => {
+        if (!active) return
         setItems(data?.items || [])
         setUpdatedAt(data?.updatedAt || null)
       })
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false))
+      .catch(() => { if (active) setLoadFailed(true) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [attempt])
+
+  useEffect(() => {
 
     // Is there a published (pre-generated) PDF customers can download?
     api
@@ -81,7 +91,7 @@ export default function PriceListView() {
 
   return (
     <div className="w-full bg-surface-1 min-h-screen py-8 sm:py-12 transition-colors duration-200">
-      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="page-frame">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-hairline">
           <div>
@@ -89,7 +99,7 @@ export default function PriceListView() {
               <Layers className="w-3.5 h-3.5" />
               <span>قائمة الأسعار المحدثة</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-sans font-extrabold text-ink tracking-tight">
+            <h1 className="page-title">
               الحسين للاب توب
             </h1>
             <div className="flex items-center gap-2 text-xs sm:text-sm text-ink-muted mt-1">
@@ -148,6 +158,8 @@ export default function PriceListView() {
         {/* Content */}
         {loading ? (
           <div className="p-16 text-center text-ink-muted font-body">جاري تحميل قائمة الأسعار...</div>
+        ) : loadFailed ? (
+          <LoadError message="تعذّر تحميل قائمة الأسعار." onRetry={() => setAttempt(value => value + 1)} />
         ) : items.length === 0 ? (
           <div className="p-12 text-center bg-canvas rounded-2xl border border-hairline shadow-sm space-y-3">
             <h3 className="font-bold text-ink text-base">لا توجد قائمة أسعار منشورة حالياً</h3>
@@ -168,11 +180,11 @@ export default function PriceListView() {
           </div>
         ) : (
           <div className="bg-canvas rounded-2xl border border-hairline shadow-sm overflow-hidden">
-            <div className="overflow-x-auto" dir="ltr">
-              <div className="min-w-[940px]">
+            <div className="overflow-x-auto" dir="ltr" tabIndex={0} role="region" aria-label="جدول الأسعار والمواصفات">
+              <div className="price-catalog">
                 {/* Header row */}
                 <div
-                  className={`grid ${GRID_COLS} items-center bg-inverse-canvas text-white font-sans font-bold select-none`}
+                  className={`grid ${GRID_COLS} price-columns items-center bg-inverse-canvas text-white font-sans font-bold select-none`}
                 >
                   <div className="py-4 px-4 text-center text-sm" dir="rtl">الصورة</div>
                   <div className="py-4 px-3 text-sm text-center" dir="rtl">اسم الجهاز</div>
@@ -192,7 +204,7 @@ export default function PriceListView() {
                     <Link
                       key={item.id}
                       href={`/laptops/${item.id}`}
-                      className={`grid ${GRID_COLS} items-center border-b border-hairline transition-colors hover:bg-brand-primary/5 ${
+                      className={`grid ${GRID_COLS} price-row items-center border-b border-hairline transition-colors hover:bg-brand-primary/5 ${
                         idx % 2 === 0 ? 'bg-canvas' : 'bg-surface-1'
                       }`}
                     >
@@ -219,7 +231,7 @@ export default function PriceListView() {
                       </div>
 
                       {/* CPU + Arabic generation */}
-                      <div className="py-3 px-3 text-sm text-center">
+                      <div data-label="المعالج" className="py-3 px-3 text-sm text-center">
                         <div className="text-ink">{cpu.name || '—'}</div>
                         {cpu.generation && (
                           <div dir="rtl" className="text-ink-muted text-xs mt-0.5 text-center">
@@ -229,16 +241,16 @@ export default function PriceListView() {
                       </div>
 
                       {/* RAM */}
-                      <div className="py-3 px-3 text-ink text-sm text-center">{item.ram || '—'}</div>
+                      <div data-label="الرام" className="py-3 px-3 text-ink text-sm text-center">{item.ram || '—'}</div>
 
                       {/* Storage */}
-                      <div className="py-3 px-3 text-ink text-sm text-center">{item.storage || '—'}</div>
+                      <div data-label="التخزين" className="py-3 px-3 text-ink text-sm text-center">{item.storage || '—'}</div>
 
                       {/* Screen size */}
-                      <div className="py-3 px-3 text-ink text-sm text-center whitespace-nowrap">{item.screen || '—'}</div>
+                      <div data-label="حجم الشاشة" className="py-3 px-3 text-ink text-sm text-center whitespace-nowrap">{item.screen || '—'}</div>
 
                       {/* GPU name, VRAM underneath */}
-                      <div className="py-3 px-3 text-sm text-center">
+                      <div data-label="كارت الشاشة" className="py-3 px-3 text-sm text-center">
                         <div className="text-ink">{gpu.name || '—'}</div>
                         {gpu.vram && <div className="text-ink-muted text-xs mt-0.5">{gpu.vram}</div>}
                       </div>

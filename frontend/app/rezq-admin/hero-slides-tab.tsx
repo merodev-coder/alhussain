@@ -1,5 +1,7 @@
 'use client'
 
+import AdminDialog from './admin-dialog'
+
 import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import {
@@ -353,11 +355,9 @@ function SlideModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-canvas rounded-[24px] border border-hairline w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-2xl z-10">
+    <AdminDialog title="بيانات الشريحة" onClose={onClose} className="sm:max-w-3xl" preventOutside>
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline sticky top-0 bg-canvas z-20">
+        <div className="flex items-center justify-between px-3 sm:px-6 py-3 border-b border-hairline sticky top-0 bg-canvas z-20">
           <h2 className="font-sans font-bold text-ink text-lg">
             {initial ? 'تعديل شريحة السلايدر' : 'إضافة شريحة سلايدر جديدة'}
           </h2>
@@ -377,7 +377,7 @@ function SlideModal({
             <button
               onClick={onClose}
               className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center transition-colors text-ink"
-            >
+             aria-label="إغلاق">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -405,7 +405,7 @@ function SlideModal({
           </div>
         ) : (
           /* Edit Form */
-          <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          <form onSubmit={handleSubmit} className="p-3 sm:p-6 space-y-5">
             {error && (
               <div className="p-3 bg-red-50 text-red-600 text-xs rounded-xl font-medium border border-red-100">
                 {error}
@@ -604,7 +604,6 @@ function SlideModal({
             </div>
           </form>
         )}
-      </div>
-    </div>
+      </AdminDialog>
   )
 }

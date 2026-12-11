@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { motion, type Variants } from 'framer-motion'
+import { motion, useReducedMotion, type Variants } from 'framer-motion'
 
 interface StaggerGroupProps {
   children: React.ReactNode
@@ -39,6 +39,7 @@ export function StaggerGroup({
   staggerDelay = 0.08,
   animateOnMount = false,
 }: StaggerGroupProps) {
+  const reduceMotion = useReducedMotion()
   const triggerProps = animateOnMount
     ? { animate: 'visible' as const }
     : { whileInView: 'visible' as const, viewport: { once, amount, margin: '0px 0px -60px 0px' } }
@@ -46,7 +47,7 @@ export function StaggerGroup({
   return (
     <motion.div
       className={className}
-      initial="hidden"
+      initial={reduceMotion ? false : 'hidden'}
       variants={containerVariants}
       custom={staggerDelay}
       {...triggerProps}

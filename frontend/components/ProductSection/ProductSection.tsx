@@ -51,10 +51,10 @@ export default function ProductSection({
   const hasMore = products.length > MAX_VISIBLE
 
   return (
-    <section id={id} className="w-full py-10 sm:py-14 scroll-mt-20">
-      <div className="w-full px-2 sm:px-4">
+    <section id={id} className="w-full py-7 sm:py-11 scroll-mt-36">
+      <div className="page-frame">
         {/* Section header */}
-        <Reveal className="flex items-end justify-between gap-4 mb-6 sm:mb-8">
+        <Reveal className="section-heading">
           <div>
             <h2 className="font-sans font-extrabold text-xl sm:text-2xl lg:text-3xl text-ink tracking-tight">
               {title}
@@ -62,10 +62,10 @@ export default function ProductSection({
             <div className="h-1 w-14 rounded-full bg-brand-primary mt-2" />
           </div>
 
-          {!loading && hasMore && (
+          {!loading && visibleProducts.length > 0 && (
             <Link
               href={viewAllLink}
-              className="shrink-0 inline-flex items-center gap-1.5 text-xs sm:text-sm font-sans font-bold text-brand-primary hover:text-brand-primary/80 transition-colors border border-brand-primary/30 hover:border-brand-primary/60 px-3 sm:px-4 py-2 rounded-xl"
+              className="shrink-0 inline-flex items-center gap-1.5 text-xs sm:text-sm font-sans font-bold text-brand-primary hover:text-brand-primary/80 transition-colors border border-brand-primary/30 hover:border-brand-primary/60 px-3 sm:px-4 py-2.5 rounded-lg"
             >
               <span>عرض الكل</span>
               <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -80,7 +80,7 @@ export default function ProductSection({
             ))}
           </div>
         ) : (
-          <Reveal direction="scale" delay={100}>
+          <Reveal amount={0.08}>
             <div className={GRID_CLASSES}>
               {visibleProducts.map(product => (
                 <ProductCard key={`${sectionKey}-${product.id}`} product={product} />

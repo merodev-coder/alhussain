@@ -1,5 +1,7 @@
 'use client'
 
+import AdminDialog from './admin-dialog'
+
 import { useMemo, useState } from 'react'
 import Image from 'next/image'
 import useSWR from 'swr'
@@ -272,26 +274,24 @@ function ProductFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-canvas rounded-[24px] border border-hairline w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline sticky top-0 bg-canvas z-10">
+    <AdminDialog title="بيانات المنتج" onClose={onClose} className="sm:max-w-2xl" preventOutside>
+        <div className="flex items-center justify-between px-3 sm:px-6 py-3 border-b border-hairline sticky top-0 bg-canvas z-10">
           <h2 className="font-sans font-bold text-ink text-lg">
             {initial ? 'تعديل المنتج' : 'إضافة منتج'}
           </h2>
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center transition-colors"
-            aria-label="إغلاق"
-          >
+            aria-label="إغلاق">
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={submit} className="p-6 space-y-5">
+        <form onSubmit={submit} className="p-3 sm:p-6 space-y-5">
+          <h3 className="font-sans font-extrabold text-ink">البيانات الأساسية</h3>
           <div className="space-y-1.5">
-            <label className="font-body text-sm text-ink">اسم المنتج *</label>
-            <input
+            <label htmlFor="product-name" className="font-body text-sm text-ink">اسم المنتج *</label>
+            <input id="product-name"
               value={form.name}
               onChange={e => set('name', e.target.value)}
               className="w-full rounded-xl border border-hairline px-3 py-2.5 font-body text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
@@ -301,8 +301,8 @@ function ProductFormModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="font-body text-sm text-ink">السعر (ج.م) *</label>
-              <input
+              <label htmlFor="product-price" className="font-body text-sm text-ink">السعر (ج.م) *</label>
+              <input id="product-price"
                 type="number"
                 value={form.price}
                 onChange={e => set('price', e.target.value)}
@@ -311,8 +311,8 @@ function ProductFormModal({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="font-body text-sm text-ink">شارة الخصم (اختياري)</label>
-              <input
+              <label htmlFor="product-discountBadge" className="font-body text-sm text-ink">شارة الخصم (اختياري)</label>
+              <input id="product-discountBadge"
                 value={form.discountBadge}
                 onChange={e => set('discountBadge', e.target.value)}
                 className="w-full rounded-xl border border-hairline px-3 py-2.5 font-body text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
@@ -322,8 +322,8 @@ function ProductFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="font-body text-sm text-ink">الوصف</label>
-            <textarea
+            <label htmlFor="product-description" className="font-body text-sm text-ink">الوصف</label>
+            <textarea id="product-description"
               value={form.description}
               onChange={e => set('description', e.target.value)}
               rows={3}
@@ -331,6 +331,7 @@ function ProductFormModal({
             />
           </div>
 
+          <h3 className="border-t border-hairline pt-4 font-sans font-extrabold">المواصفات الفنية</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {(['cpu', 'gpu', 'ram', 'storage'] as SpecType[]).map(type => (
               <SpecSelect
@@ -346,8 +347,8 @@ function ProductFormModal({
 
           {/* Screen size */}
           <div className="space-y-1.5">
-            <label className="font-body text-sm text-ink">حجم الشاشة (Screen Size)</label>
-            <input
+            <label htmlFor="product-screen" className="font-body text-sm text-ink">حجم الشاشة (Screen Size)</label>
+            <input id="product-screen"
               list="screen-size-options"
               value={form.screen}
               onChange={e => set('screen', e.target.value)}
@@ -362,13 +363,13 @@ function ProductFormModal({
             </datalist>
           </div>
 
-          {/* Home Section Assignment & Badge */}
+          <h3 className="border-t border-hairline pt-4 font-sans font-extrabold">العرض في المتجر والتوفر</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="font-body text-sm font-semibold text-ink">
+              <label htmlFor="product-homeSection" className="font-body text-sm font-semibold text-ink">
                 قسم الصفحة الرئيسية (Home Section)
               </label>
-              <select
+              <select id="product-homeSection"
                 value={form.homeSection}
                 onChange={e =>
                   set(
@@ -400,10 +401,10 @@ function ProductFormModal({
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-body text-sm font-semibold text-ink">
+              <label htmlFor="product-badge" className="font-body text-sm font-semibold text-ink">
                 شارة مميزة (Badge)
               </label>
-              <input
+              <input id="product-badge"
                 value={form.badge}
                 onChange={e => set('badge', e.target.value)}
                 className="w-full rounded-xl border border-hairline px-3 py-2.5 font-body text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
@@ -413,8 +414,8 @@ function ProductFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="font-body text-sm text-ink">الحالة</label>
-            <select
+            <label htmlFor="product-stockStatus" className="font-body text-sm text-ink">الحالة</label>
+            <select id="product-stockStatus"
               value={form.stockStatus}
               onChange={e => set('stockStatus', e.target.value as Product['stockStatus'])}
               className="w-full rounded-xl border border-hairline px-3 py-2.5 font-body text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
@@ -440,7 +441,7 @@ function ProductFormModal({
             </label>
           </div>
 
-          {/* Photos */}
+          <h3 className="border-t border-hairline pt-4 font-sans font-extrabold">صور المنتج</h3>
           <div className="space-y-2">
             <label className="font-body text-sm text-ink">الصور</label>
             {form.photos.length > 0 && (
@@ -566,8 +567,7 @@ function ProductFormModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </AdminDialog>
   )
 }
 
@@ -583,9 +583,7 @@ function DeleteConfirm({
 }) {
   const [deleting, setDeleting] = useState(false)
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onCancel} />
-      <div className="relative bg-canvas rounded-[24px] border border-hairline w-full max-w-sm p-6 text-center shadow-2xl">
+    <AdminDialog title="حذف المنتج" onClose={onCancel} className="sm:max-w-sm p-4 sm:p-6 text-center">
         <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-4">
           <Trash2 className="w-6 h-6 text-red-500" />
         </div>
@@ -612,8 +610,7 @@ function DeleteConfirm({
             إلغاء
           </button>
         </div>
-      </div>
-    </div>
+      </AdminDialog>
   )
 }
 
@@ -1191,21 +1188,18 @@ function BulkImportModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-canvas rounded-[24px] border border-hairline w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline sticky top-0 bg-canvas z-10">
+    <AdminDialog title="استيراد جماعي للمنتجات" onClose={onClose} className="sm:max-w-3xl" preventOutside>
+        <div className="flex items-center justify-between px-3 sm:px-6 py-3 border-b border-hairline sticky top-0 bg-canvas z-10">
           <h2 className="font-sans font-bold text-ink text-lg">استيراد جماعي للمنتجات</h2>
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full hover:bg-surface-1 flex items-center justify-center transition-colors"
-            aria-label="إغلاق"
-          >
+            aria-label="إغلاق">
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-3 sm:p-6 space-y-5">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="font-body text-sm text-ink">بيانات المنتجات (JSON)</label>
@@ -1309,8 +1303,7 @@ function BulkImportModal({
             </button>
           </div>
         </div>
-      </div>
-    </div>
+      </AdminDialog>
   )
 }
 
@@ -1450,7 +1443,7 @@ export default function ProductsTab() {
         </div>
       )}
 
-      <div className="bg-canvas border border-hairline rounded-[20px] overflow-hidden">
+      <div className="bg-canvas border border-hairline rounded-xl overflow-hidden">
         <div className="hidden md:grid grid-cols-[auto_1fr_auto_auto_auto] gap-4 px-5 py-3 bg-surface-1 border-b border-hairline text-xs font-body font-semibold text-ink-muted">
           <span>صورة</span>
           <span>الاسم</span>

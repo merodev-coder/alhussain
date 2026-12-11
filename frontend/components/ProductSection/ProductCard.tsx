@@ -2,11 +2,13 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import Image from '@/components/catalog-image'
 import { Cpu, MemoryStick, HardDrive, ArrowUpLeft, Zap, Eye, ShoppingCart } from 'lucide-react'
 import type { Accessory, Product } from '@/lib/types'
 import { useCart } from '@/lib/cart-context'
-import QuickViewModal from '@/components/product-quick-view'
+import dynamic from 'next/dynamic'
+
+const QuickViewModal = dynamic(() => import('@/components/product-quick-view'))
 
 interface ProductCardProps {
   product: Product | Accessory
@@ -66,11 +68,8 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <>
-      <Link
-        href={href}
-        className="product-card group relative flex h-full flex-col select-none"
-      >
-        <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-canvas shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:border-brand-primary/30 group-hover:shadow-lg">
+      <article className="product-card group relative flex h-full flex-col">
+        <div className="catalog-card relative flex h-full min-w-0 flex-col overflow-hidden border border-hairline bg-canvas">
           {/* Image area */}
           <div className="relative w-full aspect-[4/3] overflow-hidden bg-surface-1">
 
@@ -91,25 +90,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             )}
 
             {/* Quick actions — top of the card, revealed on hover (always visible on touch) */}
-            <div className="absolute top-2.5 start-2.5 z-20 flex flex-col gap-1.5 opacity-100 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100">
-              <button
-                onClick={handleQuickView}
-                aria-label="عرض سريع"
-                title="عرض سريع"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas/95 text-ink shadow-md backdrop-blur-sm transition-colors hover:bg-brand-primary hover:text-white"
-              >
-                <Eye className="h-4 w-4" />
-              </button>
-              <button
-                onClick={handleAddToCart}
-                disabled={isOutOfStock}
-                aria-label="أضف للسلة"
-                title="أضف للسلة"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas/95 text-ink shadow-md backdrop-blur-sm transition-colors hover:bg-brand-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-canvas/95 disabled:hover:text-ink"
-              >
-                <ShoppingCart className="h-4 w-4" />
-              </button>
-            </div>
+
 
             {/* Stock indicator */}
             {isOutOfStock ? (
@@ -117,7 +98,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 غير متوفر حالياً
               </span>
             ) : isLimited ? (
-              <span className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">
+              <span className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-900 shadow-sm">
                 <Zap className="h-3 w-3" />
                 كمية محدودة
               </span>
@@ -125,9 +106,9 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
 
           {/* Details area */}
-          <div className="flex flex-1 flex-col gap-3 p-4 pb-5 text-right sm:p-5">
+          <div className="flex flex-1 flex-col gap-3 p-2.5 text-start sm:p-4">
             <h3 className="min-h-[2.6em] font-sans text-sm font-bold leading-snug text-ink transition-colors line-clamp-2 group-hover:text-brand-primary sm:text-base">
-              {product.name}
+              <Link href={href} className="after:absolute after:inset-0 after:z-10"><bdi>{product.name}</bdi></Link>
             </h3>
 
             {specChips.length > 0 ? (
@@ -149,7 +130,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             ) : null}
 
             {/* Price + CTA — price sits in a notched pill, CTA is a floating circular arrow */}
-            <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
               <div className="relative flex items-baseline gap-1 rounded-xl bg-brand-primary/10 px-3 py-1.5">
                 <span className="font-sans text-base font-extrabold text-brand-primary sm:text-lg">
                   {product.price.toLocaleString('ar-EG')}
@@ -163,9 +144,28 @@ export default function ProductCard({ product }: ProductCardProps) {
             </div>
           </div>
         </div>
-      </Link>
+            <div className="absolute top-2.5 start-2.5 z-20 flex flex-col gap-1.5 opacity-100 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+              <button
+                onClick={handleQuickView}
+                aria-label="عرض سريع"
+                title="عرض سريع"
+                className="flex size-9 items-center justify-center rounded-full bg-canvas/95 text-ink shadow-sm transition-colors hover:bg-brand-primary hover:text-white"
+              >
+                <Eye className="h-4 w-4" />
+              </button>
+              <button
+                onClick={handleAddToCart}
+                disabled={isOutOfStock}
+                aria-label="أضف للسلة"
+                title="أضف للسلة"
+                className="flex size-9 items-center justify-center rounded-full bg-canvas/95 text-ink shadow-sm transition-colors hover:bg-brand-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-canvas/95 disabled:hover:text-ink"
+              >
+                <ShoppingCart className="h-4 w-4" />
+              </button>
+            </div>
+      </article>
 
-      <QuickViewModal product={product} open={quickViewOpen} onOpenChange={setQuickViewOpen} />
+      {quickViewOpen && <QuickViewModal product={product} open={quickViewOpen} onOpenChange={setQuickViewOpen} />}
     </>
   )
 }

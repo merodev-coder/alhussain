@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Lock, User, Loader2 } from 'lucide-react'
 import api from '@/lib/api'
@@ -12,7 +11,6 @@ interface AdminLoginProps {
 }
 
 export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
-  const router = useRouter()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -37,7 +35,7 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
   }
 
   return (
-    <div className="min-h-screen bg-inverse-canvas flex items-center justify-center px-4 font-body">
+    <main id="main-content" tabIndex={-1} className="min-h-dvh bg-inverse-canvas flex items-center justify-center px-4 py-6 font-body">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center gap-3 mb-8">
           <Image
@@ -55,7 +53,7 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
 
         <form
           onSubmit={handleSubmit}
-          className="bg-canvas rounded-[24px] border border-hairline p-6 flex flex-col gap-4"
+          className="bg-canvas rounded-xl border border-hairline p-6 flex flex-col gap-4"
         >
           <div>
             <h2 className="font-sans font-bold text-ink text-lg">تسجيل الدخول</h2>
@@ -108,13 +106,13 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-1 h-11 rounded-full bg-brand-primary text-white font-sans font-bold flex items-center justify-center gap-2 hover:bg-brand-primary/90 disabled:opacity-60 transition-colors"
+            className="w-full mt-1 h-11 rounded-lg bg-brand-primary text-white font-sans font-bold flex items-center justify-center gap-2 hover:bg-brand-primary/90 disabled:opacity-60 transition-colors"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             دخول
           </button>
         </form>
       </div>
-    </div>
+    </main>
   )
 }

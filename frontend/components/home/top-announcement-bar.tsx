@@ -23,7 +23,7 @@ export default function TopAnnouncementBar() {
             key={idx}
             className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-body font-medium text-white/85 px-5 whitespace-nowrap"
           >
-            <m.icon className="w-3.5 h-3.5 text-brand-primary shrink-0" />
+            <m.icon className="size-3.5 shrink-0 text-[#8ee5d2]" aria-hidden="true" />
             {m.text}
           </span>
         ))}

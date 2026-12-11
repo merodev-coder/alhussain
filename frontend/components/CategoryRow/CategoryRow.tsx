@@ -61,8 +61,9 @@ export default function CategoryRow() {
       : DEFAULT_CATEGORIES.map((c, idx) => ({ id: c.id, slug: c.slug as CategoryRecord['slug'], name: c.name, image: null, order: idx + 1 }))
 
   return (
-    <section className="w-full bg-canvas py-8 sm:py-10" aria-label="تصفح الأقسام">
-      <div className="w-full px-2 sm:px-4">
+    <section className="w-full py-6 sm:py-10" aria-label="تصفح الأقسام">
+      <div className="page-frame">
+        <div className="section-heading"><h2>تصفح الأقسام</h2></div>
         <StaggerGroup
           className="grid grid-cols-4 gap-3 sm:grid-cols-4 sm:gap-5 md:grid-cols-8 md:gap-4 lg:gap-6"
           staggerDelay={0.06}
@@ -74,20 +75,20 @@ export default function CategoryRow() {
               <StaggerItem key={category.id}>
                 <Link
                   href={getCategoryHref(category.slug)}
-                  className="group flex w-full flex-col items-center focus-visible:outline-none"
+                  className="group flex w-full flex-col items-center"
                 >
-                  <div className="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-canvas border border-hairline transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-xl group-hover:border-brand-primary/40">
+                  <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-surface-1 border border-hairline transition-colors duration-200 group-hover:border-brand-primary">
                     {category.image ? (
                       <Image
                         src={category.image}
-                        alt={category.name}
+                        alt=""
                         fill
                         sizes="(max-width: 640px) 25vw, (max-width: 768px) 22vw, 12vw"
                         className="object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-110"
                       />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="flex size-12 sm:size-14 lg:size-16 items-center justify-center rounded-2xl bg-brand-primary/10 text-brand-primary transition-all duration-300 group-hover:rotate-6 group-hover:bg-brand-primary group-hover:text-primary-foreground">
+                        <span className="flex size-12 sm:size-14 lg:size-16 items-center justify-center rounded-lg text-brand-primary transition-colors duration-200 group-hover:bg-surface-2">
                           <Icon aria-hidden="true" strokeWidth={1.7} className="size-6 sm:size-7 lg:size-8" />
                         </span>
                       </div>

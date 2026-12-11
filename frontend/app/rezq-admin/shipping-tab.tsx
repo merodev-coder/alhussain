@@ -67,8 +67,8 @@ export default function ShippingTab() {
 
       {error && <div className="p-4 mb-4 bg-red-100 text-red-700 rounded-xl text-sm">{error}</div>}
 
-      <div className="bg-canvas border border-hairline rounded-[20px] overflow-hidden shadow-sm">
-        <table className="w-full text-start border-collapse">
+      <div role="region" aria-label="أسعار الشحن حسب المحافظة" tabIndex={0} className="max-w-full overflow-x-auto rounded-xl border border-hairline bg-canvas">
+        <table className="min-w-[38rem] w-full text-start border-collapse">
           <thead>
             <tr className="bg-surface-1 border-b border-hairline text-xs font-body font-semibold text-ink-muted">
               <th className="px-5 py-3 text-start">المحافظة</th>
