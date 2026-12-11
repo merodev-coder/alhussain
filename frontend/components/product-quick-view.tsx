@@ -28,7 +28,7 @@ export default function QuickViewModal({ product, open, onOpenChange }: Props) {
   const [activePhoto, setActivePhoto] = useState(0)
 
   const isLaptop = isLaptopProduct(product)
-  const photos = product.photos?.length ? product.photos : ['/logo.jpeg']
+  const photos = product.photos?.length ? product.photos : ['/alhussein-mark.png']
   const stockStatus = isLaptop ? product.stockStatus : undefined
   const isOutOfStock = stockStatus === 'out_of_stock'
   const isLimited = stockStatus === 'limited'

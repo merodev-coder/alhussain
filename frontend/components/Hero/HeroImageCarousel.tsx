@@ -21,7 +21,7 @@ export default function HeroImageCarousel({
   onNextImage,
   isFirstSlide = false,
 }: HeroImageCarouselProps) {
-  const safeImages = images && images.length > 0 ? images : ['/logo.jpeg']
+  const safeImages = images && images.length > 0 ? images : ['/alhussein-mark.png']
   const currentIndex = activeImageIndex % safeImages.length
 
   return (

@@ -27,7 +27,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const [quickViewOpen, setQuickViewOpen] = useState(false)
 
   const imageSrc =
-    product.photos && product.photos.length > 0 ? product.photos[0] : '/logo.jpeg'
+    product.photos && product.photos.length > 0 ? product.photos[0] : '/alhussein-mark.png'
 
   const isLaptop = isLaptopProduct(product)
   const cpu = isLaptop ? product.specs?.cpu || product.cpu : ''

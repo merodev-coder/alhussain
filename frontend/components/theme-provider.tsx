@@ -15,7 +15,7 @@ const ThemeProviderContext = createContext<ThemeProviderContextType | null>(null
 const THEME_STORAGE_KEY = 'alhussain_theme'
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('system')
+  const [theme, setThemeState] = useState<Theme>('light')
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light')
 
   useEffect(() => {

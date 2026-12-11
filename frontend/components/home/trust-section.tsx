@@ -43,9 +43,6 @@ export default function TrustSection() {
   return (
     <section
       className="trust-section relative overflow-hidden py-16 sm:py-20"
-      style={{
-        background: 'linear-gradient(120deg, #FBF1E9 0%, #F3F7F5 45%, #E9F7F6 100%)',
-      }}
     >
       {/* Angled top divider echoing the hero's cut corners */}
       <div
@@ -84,7 +81,7 @@ function TrustCardsRow() {
           design's floating "Hover" pill — it fades away for good the first
           time someone actually hovers a card. */}
       <div
-        className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 hidden sm:flex items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1 text-xs font-body text-white shadow-lg transition-opacity duration-700 ${
+        className={`trust-hint pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 hidden items-center gap-1.5 rounded-full bg-inverse-canvas px-3 py-1 text-xs font-body text-white shadow-lg transition-opacity duration-700 ${
           everHovered ? 'opacity-0' : 'opacity-100 animate-hint-bounce'
         }`}
       >
@@ -92,10 +89,7 @@ function TrustCardsRow() {
         مرّر بالماوس
       </div>
 
-      {/* On mobile (where hover doesn't really exist) this just stacks as a
-          normal vertical list of cards. On sm+ it becomes the horizontal
-          hover-to-expand accordion. */}
-      <Reveal direction="up" className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch">
+      <Reveal direction="up" amount={0.08} className="trust-cards grid gap-3">
         {TRUST_POINTS.map((point, idx) => {
           const isHovered = hovered === idx
           return (
@@ -112,10 +106,10 @@ function TrustCardsRow() {
                 }}
                 onBlur={() => setHovered(null)}
                 tabIndex={0}
-                style={{ flexGrow: isHovered ? 3.4 : 1, flexBasis: 0 }}
-                className={`trust-card group relative flex h-[184px] sm:h-[204px] min-w-0 items-center gap-4 overflow-hidden rounded-[26px] border px-5 transition-[flex-grow,transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none ${
+                data-expanded={isHovered}
+                className={`trust-card relative flex min-w-0 items-center gap-3 overflow-hidden rounded-[26px] border p-4 transition-[flex-grow,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary ${
                   point.dark
-                    ? 'bg-ink border-ink text-white'
+                    ? 'bg-inverse-canvas border-inverse-canvas text-white'
                     : 'bg-canvas border-hairline text-ink'
                 } ${isHovered ? 'shadow-2xl sm:z-10' : 'hover:shadow-lg'}`}
               >
@@ -137,9 +131,7 @@ function TrustCardsRow() {
 
                 {/* Icon — same <img> element persists across states so the gif never restarts */}
                 <div
-                  className={`relative shrink-0 transition-all duration-500 ${
-                    isHovered ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-10 h-10'
-                  }`}
+                  className="relative size-10 shrink-0 transition-all duration-500"
                 >
                   <img
                     src={point.gif}
@@ -154,20 +146,16 @@ function TrustCardsRow() {
                 </div>
 
                 {/* Text */}
-                <div className="relative min-w-0 flex-1">
-                  <p
-                    className={`font-body text-xs sm:text-sm leading-relaxed transition-all duration-500 overflow-hidden ${
-                      point.dark ? 'text-white/70' : 'text-ink-muted'
-                    } ${isHovered ? 'max-h-24 opacity-100 mb-2' : 'max-h-0 opacity-0 mb-0'}`}
-                  >
-                    {point.desc}
+                <div className="trust-card-copy relative flex min-w-0 flex-1 flex-col">
+                  <p className="font-sans text-sm font-bold leading-snug sm:text-[15px]">
+                    {point.title}
                   </p>
                   <p
-                    className={`font-sans font-bold leading-snug transition-all duration-500 ${
-                      isHovered ? 'text-base sm:text-lg' : 'text-sm sm:text-[15px]'
+                    className={`trust-card-description mt-1 overflow-hidden font-body text-sm leading-relaxed transition-[max-height,opacity,margin] duration-500 ${
+                      point.dark ? 'text-white/70' : 'text-ink-muted'
                     }`}
                   >
-                    {point.title}
+                    {point.desc}
                   </p>
                 </div>
               </div>

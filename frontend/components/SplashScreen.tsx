@@ -100,7 +100,7 @@ export default function SplashScreen() {
               className="mb-5 sm:mb-6"
             >
               <Image
-                src="/logo.jpeg"
+                src="/alhussein-mark.png"
                 alt="الحسين للاب توب"
                 width={96}
                 height={96}

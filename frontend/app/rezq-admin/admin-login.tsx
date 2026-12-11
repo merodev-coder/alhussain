@@ -39,7 +39,7 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center gap-3 mb-8">
           <Image
-            src="/logo.jpeg"
+            src="/alhussein-mark.png"
             alt="الحسين للاب توب"
             width={56}
             height={56}

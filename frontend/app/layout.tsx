@@ -29,22 +29,14 @@ export const metadata: Metadata = {
     title: 'الحسين للاب توب - أفضل لاب توبات مستوردة في مصر',
     description:
       'لابتوبات مستوردة بأفضل الأسعار وضمان حقيقي، مع إكسسوارات وتقسيط وشحن لجميع المحافظات.',
-    images: [{ url: '/logo.jpeg', width: 512, height: 512, alt: 'الحسين للاب توب' }],
+    images: [{ url: '/icon.png', width: 512, height: 512, alt: 'الحسين للاب توب' }],
   },
   twitter: {
     card: 'summary',
     title: 'الحسين للاب توب',
     description: 'لابتوبات مستوردة بأفضل الأسعار وضمان حقيقي في مصر.',
-    images: ['/logo.jpeg'],
+    images: ['/icon.png'],
   },
-  // The actual favicon files now live at app/icon.png, app/apple-icon.png,
-  // and public/favicon.ico (Next.js's file-based icon convention), which it
-  // auto-serves with the right <link> tags and sizes — that's also what
-  // Google reads for the little logo shown next to search results. This
-  // manual /logo.jpeg reference used to be the only icon Next knew about,
-  // and Google/some browsers don't reliably pick up a bare JPEG the same
-  // way; the generated PNG/ICO set is what should now show up everywhere,
-  // including in search result snippets, once Google recrawls the site.
 }
 
 export const viewport: Viewport = {

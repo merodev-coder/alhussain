@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
+import BrandLogo from '@/components/brand-logo'
 import { Phone, MapPin, Mail, ArrowUp, ShieldCheck, ArrowLeft } from 'lucide-react'
 
 const QUICK_LINKS = [
@@ -70,16 +70,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           {/* Brand */}
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <Image
-                src="/logo.jpeg"
-                alt="الحسين للاب توب"
-                width={44}
-                height={44}
-                className="rounded-xl object-cover"
-              />
-              <span className="font-sans font-bold text-lg text-white">الحسين للاب توب</span>
-            </div>
+              <BrandLogo darkSurface className="w-48 max-w-full" />
             <p className="font-body text-sm text-white/75 leading-relaxed">
               متخصصون في استيراد وبيع أجهزة اللاب توب الأصلية بأفضل الأسعار في مصر. خدمة ما بعد البيع وضمان على جميع المنتجات.
             </p>

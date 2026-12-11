@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import BrandLogo from '@/components/brand-logo'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useMotionValueEvent } from 'framer-motion'
 import { ArrowLeft, LayoutList, Loader2, Menu, Search, ShoppingBag, X } from 'lucide-react'
@@ -86,9 +87,8 @@ export default function Navbar({ cinematicHome = false }: { cinematicHome?: bool
       data-scrolled={scrolled}
     >
       <div className="navbar-content page-frame grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 pb-2 pt-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-8 sm:py-3">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5">
-          <Image src="/logo.jpeg" alt="" width={42} height={42} className="size-10 shrink-0 rounded-lg object-cover" />
-          <span className="font-sans text-sm font-extrabold leading-tight sm:text-base">{cinematicHome ? 'الحسين ستور' : 'الحسين للاب توب'}</span>
+        <Link href="/" className="flex min-h-10 min-w-0 items-center">
+          <BrandLogo className="w-[clamp(7.5rem,15vw,11.5rem)] max-w-full" />
         </Link>
 
         <form

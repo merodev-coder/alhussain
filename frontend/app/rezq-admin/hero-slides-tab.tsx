@@ -349,7 +349,7 @@ function SlideModal({
     buttonColor: buttonColor || '#2563eb',
     buttonLink: buttonLink || '/laptops',
     badgeImage: badgeImage || null,
-    images: images.length > 0 ? images : ['/logo.jpeg'],
+    images: images.length > 0 ? images : ['/alhussein-mark.png'],
     isActive: true,
     order: 1,
   }

@@ -927,7 +927,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const sidebar = (compact: boolean, layoutId: string) => (
     <nav aria-label="أقسام الإدارة" className="flex h-full min-h-0 flex-col text-white">
       <div className={cn('flex shrink-0 items-center gap-3 border-b border-white/10 py-4', compact ? 'justify-center px-2' : 'px-4')}>
-        <Image src="/logo.jpeg" alt="" width={38} height={38} className="size-9 shrink-0 rounded-md object-cover" />
+        <Image src="/alhussein-mark.png" alt="" width={38} height={38} className="size-9 shrink-0 rounded-md object-cover" />
         {!compact && <div className="min-w-0"><p className="truncate text-sm font-extrabold">الحسين للاب توب</p><p className="text-xs text-white/70">لوحة الإدارة</p></div>}
       </div>
       <LayoutGroup id={layoutId}>

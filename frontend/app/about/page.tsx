@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import BrandLogo from '@/components/brand-logo'
 import { Phone, MapPin, Mail, Shield, Truck, Headphones, Award } from 'lucide-react'
 import StoreLayout from '@/components/store-layout'
 
@@ -21,13 +21,7 @@ export default function AboutPage() {
       <section className="bg-surface-1 py-8 sm:py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex justify-center mb-6">
-            <Image
-              src="/logo.jpeg"
-              alt="الحسين للاب توب"
-              width={80}
-              height={80}
-              className="rounded-2xl object-cover"
-            />
+            <BrandLogo className="w-56 max-w-full" />
           </div>
           <h1 className="page-title mb-4 text-balance">من نحن</h1>
           <p className="font-body text-ink-muted text-lg leading-relaxed max-w-2xl mx-auto">

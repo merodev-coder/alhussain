@@ -574,6 +574,28 @@
   .announcement-repeat, .announcement-toggle { display: none; }
 }
 
+.brand-logo-dark,
+.dark .brand-logo-light { display: none; }
+.dark .brand-logo-dark { display: block; }
+
+.trust-section {
+  background: linear-gradient(120deg, #FBF1E9 0%, #F3F7F5 45%, #E9F7F6 100%);
+}
+
+.dark .trust-section {
+  background: linear-gradient(120deg, var(--canvas), var(--surface-2));
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .trust-hint { display: flex; }
+  .trust-cards { display: flex; gap: 1rem; }
+  .trust-card { flex: 1 1 0; min-height: 204px; }
+  .trust-card[data-expanded='true'] { flex-grow: 3.4; }
+  .trust-card-copy { flex-direction: column-reverse; }
+  .trust-card-description { max-height: 0; margin: 0; opacity: 0; }
+  .trust-card[data-expanded='true'] .trust-card-description { max-height: 8rem; margin-block-end: .5rem; opacity: 1; }
+}
+
 /* Homepage launch scene. The artwork layers keep scroll, pointer, float,
    and entrance transforms independent. */
 .cinematic-store {
@@ -643,7 +665,6 @@
   .cinematic-nav nav a[aria-current] { background: var(--surface-2); }
   .cinematic-nav nav a[aria-current] span { display: none; }
   .cinematic-nav .navbar-content > a { grid-column: 1; grid-row: 1; }
-  .cinematic-nav .navbar-content > a span { font-size: 1.2rem; }
 }
 
 .cinematic-hero {
@@ -701,6 +722,11 @@
   margin-inline: auto;
   width: min(85vw, 89rem);
   pointer-events: none;
+}
+
+/* Keep the screen visible above the copy and soften the keyboard behind it. */
+:root:not(.dark) .cinematic-stage {
+  mask-image: linear-gradient(to bottom, #000 20%, rgb(0 0 0 / 48%) 51%, rgb(0 0 0 / 34%) 77%, rgb(0 0 0 / 65%) 100%);
 }
 
 .cinematic-float { animation: launch-float 8s 1.8s ease-in-out infinite; }
@@ -763,12 +789,17 @@
   background-size: 145% 100%;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 0 2px var(--canvas)) drop-shadow(0 0 5px var(--canvas));
   animation: launch-gradient 12s 1.8s ease-in-out infinite alternate;
 }
 
 @media (min-width: 1200px) {
-  .cinematic-eyebrow { font-weight: 500; }
-  .cinematic-description { padding-block-start: .55rem; font-weight: 600; }
+  .cinematic-description { padding-block-start: .55rem; }
+}
+
+.cinematic-eyebrow,
+.cinematic-description {
+  text-shadow: 0 0 .16em var(--canvas), 0 0 .4em var(--canvas), 0 0 .7em var(--canvas);
 }
 
 .cinematic-description {
@@ -776,7 +807,6 @@
   align-self: start;
   font-size: clamp(1rem, 1.6vw, 1.65rem);
   font-weight: 700;
-  text-shadow: 0 0 .6em var(--canvas), 0 0 .2em var(--canvas);
 }
 
 .cinematic-actions { grid-row: 5; display: flex; justify-content: center; gap: clamp(.55rem, 1.4vw, 1.5rem); }
