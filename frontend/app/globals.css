@@ -559,20 +559,10 @@
 .announcement-strip:focus-within .announcement-track {
   animation-play-state: paused;
 }
-.announcement-strip[data-paused='true'] .announcement-track {
-  animation: none;
-}
-.announcement-strip[data-paused='true'] .announcement-viewport {
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.announcement-strip[data-paused='true'] .announcement-repeat {
-  display: none;
-}
 @media (prefers-reduced-motion: reduce) {
   .announcement-track { animation: none !important; }
   .announcement-viewport { overflow-x: auto; scrollbar-width: thin; }
-  .announcement-repeat, .announcement-toggle { display: none; }
+  .announcement-repeat { display: none; }
 }
 
 .brand-logo-dark,

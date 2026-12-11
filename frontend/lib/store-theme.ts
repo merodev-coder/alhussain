@@ -5,5 +5,5 @@ export const storefrontThemeScript = `(() => {
   let theme;
   try { theme = localStorage.getItem('${THEME_STORAGE_KEY}'); } catch {}
   document.documentElement.classList.toggle('dark',
-    theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+    theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
 })()`

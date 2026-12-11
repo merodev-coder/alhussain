@@ -1,4 +1,4 @@
-﻿/* Storefront tokens are inherited by customer pages and their portal overlays. */
+/* Storefront tokens are inherited by customer pages and their portal overlays. */
 html:has(.storefront) {
   --store-page: #f7f9f8;
   --store-surface: #fff;
@@ -213,9 +213,6 @@ html.dark:has(.storefront) {
 .store-tabs button[aria-pressed='true'] { color: var(--store-accent); }
 .store-tabs button span { position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--store-elevated); }
 
-.store-promos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.6rem, 1.6vw, 1.25rem); }
-.store-promo { position: relative; display: block; aspect-ratio: 16 / 10; overflow: clip; border-radius: var(--store-radius); background: var(--store-elevated); box-shadow: var(--store-shadow); }
-.store-promo img { transition: transform 450ms var(--store-ease); }
 .storefront .store-footer { background: radial-gradient(ellipse at 85% 0, #164637, transparent 58%), #081612; }
 .dark .storefront .store-footer { background: radial-gradient(ellipse at 85% 0, #102e24, transparent 60%), #040c0a; }
 .theme-icon-dark, .dark .theme-icon-light { display: none; }
@@ -227,7 +224,7 @@ html.dark:has(.storefront) {
 
 @media (hover: hover) and (pointer: fine) {
   .category-tile:hover, .storefront .premium-product:hover { transform: translateY(-3px); border-color: var(--store-focus); box-shadow: var(--store-hover-shadow); }
-  .category-tile:hover .category-art > *, .premium-product:hover .product-photo img, .store-promo:hover img { transform: scale(1.05); }
+  .category-tile:hover .category-art > *, .premium-product:hover .product-photo img { transform: scale(1.05); }
   .category-tile:hover .category-arrow, .product-details:hover { transform: translateX(-3px); }
 }
 @media (max-width: 1080px) { .category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

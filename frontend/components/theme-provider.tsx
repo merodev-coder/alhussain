@@ -31,7 +31,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // Ignore storage errors
       }
-      setThemeState('system')
+      setThemeState('light')
     }
     const onStorage = (event: StorageEvent) => {
       if (event.key === THEME_STORAGE_KEY || event.key === null) loadPreference()
@@ -88,7 +88,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <ThemeProviderContext.Provider value={{ theme: theme ?? 'system', setTheme, resolvedTheme }}>
+    <ThemeProviderContext.Provider value={{ theme: theme ?? 'light', setTheme, resolvedTheme }}>
       {children}
     </ThemeProviderContext.Provider>
   )

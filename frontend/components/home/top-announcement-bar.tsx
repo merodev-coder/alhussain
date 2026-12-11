@@ -3,10 +3,6 @@
 import { Truck, RefreshCcw, ShieldCheck, Tag } from 'lucide-react'
 import Marquee from './marquee'
 
-// Rotating short messages shown above the navbar. This is the only piece
-// that scrolls with the navbar (see store-layout.tsx) — the brand-logo bar
-// lives separately as <InstallmentBrandsBar/>, placed inline between
-// homepage sections rather than pinned to the top.
 const MESSAGES = [
   { icon: Truck, text: 'شحن سريع لجميع محافظات مصر' },
   { icon: Tag, text: 'عروض لفترة محدودة' },
