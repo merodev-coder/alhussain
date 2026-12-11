@@ -10,6 +10,9 @@ import InstallmentBanner, { PerksStrip } from '@/components/home/installment-ban
 import InstallmentBrandsBar from '@/components/home/installment-brands-bar'
 import TrustSection from '@/components/home/trust-section'
 import PromoBannerGrid from '@/components/home/promo-banner-grid'
+import Reveal from '@/components/home/reveal'
+import TopAnnouncementBar from '@/components/home/top-announcement-bar'
+import { ThemeProvider } from '@/components/theme-provider'
 import { api } from '@/lib/api'
 import type { Accessory, HeroSlide, Product } from '@/lib/types'
 
@@ -175,10 +178,14 @@ export default function HomeClient() {
   )
 
   return (
-    <StoreLayout showTopBar>
+    <ThemeProvider>
+    <StoreLayout cinematicHome>
       <HeroSection slides={slides} />
-      <CategoryRow />
-      <InstallmentBrandsBar />
+      <div id="home-categories" className="scroll-mt-44">
+        <CategoryRow />
+      </div>
+      <Reveal><TopAnnouncementBar /></Reveal>
+      <Reveal><InstallmentBrandsBar /></Reveal>
 
       <ProductSection
         id="section-laptops"
@@ -220,7 +227,7 @@ export default function HomeClient() {
 
       <TrustSection />
 
-      <FeatureTicker />
+      <Reveal><FeatureTicker /></Reveal>
 
       <ProductSection
         id="section-chargers"
@@ -287,7 +294,8 @@ export default function HomeClient() {
         loading={productsLoading}
       />
 
-      <PerksStrip />
+      <Reveal><PerksStrip /></Reveal>
     </StoreLayout>
+    </ThemeProvider>
   )
 }

@@ -9,8 +9,9 @@ import { ArrowLeft, LayoutList, Loader2, Menu, Search, ShoppingBag, X } from 'lu
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { useCart } from '@/lib/cart-context'
 import { api } from '@/lib/api'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { cn } from '@/lib/utils'
-import { feedbackSpring, panelTransition } from '@/lib/motion-presets'
+import { easeOut, feedbackSpring, panelTransition } from '@/lib/motion-presets'
 import type { Product } from '@/lib/types'
 
 const links = [
@@ -21,7 +22,12 @@ const links = [
   { href: '/about', label: 'عن المتجر والضمان' },
 ]
 
-export default function Navbar() {
+const navbarEntrance = {
+  hidden: { opacity: 0, y: -20 },
+  visible: { opacity: 1, y: 0, transition: { delay: 0.08, duration: 0.58, ease: easeOut } },
+}
+
+export default function Navbar({ cinematicHome = false }: { cinematicHome?: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
   const { count, openCart } = useCart()
@@ -72,11 +78,17 @@ export default function Navbar() {
   const showResults = searchOpen && Boolean(search)
 
   return (
-    <header className={cn('border-b border-hairline bg-canvas transition-shadow duration-200', scrolled && 'shadow-md')}>
-      <div className="page-frame grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 pb-2 pt-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-8 sm:py-3">
+    <motion.header
+      className={cn('border-b border-hairline bg-canvas transition-shadow duration-200', cinematicHome && 'cinematic-nav', scrolled && 'shadow-md')}
+      initial={cinematicHome && !reduceMotion ? 'hidden' : false}
+      animate={cinematicHome ? 'visible' : undefined}
+      variants={navbarEntrance}
+      data-scrolled={scrolled}
+    >
+      <div className="navbar-content page-frame grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 pb-2 pt-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-8 sm:py-3">
         <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <Image src="/logo.jpeg" alt="" width={42} height={42} className="size-10 shrink-0 rounded-lg object-cover" />
-          <span className="font-sans text-sm font-extrabold leading-tight sm:text-base">الحسين للاب توب</span>
+          <span className="font-sans text-sm font-extrabold leading-tight sm:text-base">{cinematicHome ? 'الحسين ستور' : 'الحسين للاب توب'}</span>
         </Link>
 
         <form
@@ -153,7 +165,8 @@ export default function Navbar() {
           </AnimatePresence>
         </form>
 
-        <div className="flex items-center gap-1">
+        <div className="navbar-actions flex items-center gap-1">
+          {cinematicHome && <ThemeToggle />}
           <button type="button" onClick={openCart} aria-haspopup="dialog" aria-label={'سلة المشتريات، ' + count} className="relative grid size-11 place-items-center rounded-lg hover:bg-surface-1">
             <ShoppingBag size={21} aria-hidden="true" />
             {count > 0 && (
@@ -191,6 +204,6 @@ export default function Navbar() {
           ))}
         </div>
       </nav>
-    </header>
+    </motion.header>
   )
 }
