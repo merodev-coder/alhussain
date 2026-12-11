@@ -24,6 +24,10 @@ export const metadata: Metadata = {
   description:
     'متجر الحسين للاب توب في شبين القناطر — لابتوبات مستوردة (جديدة ومستعملة ومجددة) بأفضل الأسعار وضمان حقيقي، مع إكسسوارات وتقسيط وشحن لجميع المحافظات.',
   applicationName: 'الحسين للاب توب',
+  icons: {
+    icon: { url: '/icon.png', sizes: '512x512', type: 'image/png' },
+    apple: { url: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
+  },
   openGraph: {
     type: 'website',
     locale: 'ar_EG',

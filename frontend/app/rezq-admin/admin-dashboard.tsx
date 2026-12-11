@@ -45,7 +45,6 @@ import { dashboardTutorials } from './dashboardTutorials'
 import dynamic from 'next/dynamic'
 import { Skeleton } from '@/components/ui/skeleton'
 import api from '@/lib/api'
-import { Sparkles } from 'lucide-react'
 
 function TabLoading() {
   return (
@@ -65,7 +64,6 @@ const ShippingTab = dynamic(() => import('./shipping-tab'), { loading: TabLoadin
 const InventoryTab = dynamic(() => import('./inventory-tab'), { loading: TabLoading })
 const PaymentsTab = dynamic(() => import('./payments-tab'), { loading: TabLoading })
 const SettingsTab = dynamic(() => import('./settings-tab'), { loading: TabLoading })
-const HeroSlidesTab = dynamic(() => import('./hero-slides-tab'), { loading: TabLoading })
 const CategoriesTab = dynamic(() => import('./categories-tab'), { loading: TabLoading })
 
 interface AdminDashboardProps {
@@ -113,7 +111,6 @@ const STATUS_FLOW: OrderStatus[] = ['pending', 'confirmed', 'shipped', 'complete
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'الرئيسية', icon: LayoutDashboard, tutorialUrl: dashboardTutorials.home },
-  { id: 'hero', label: 'سلايدر الرئيسية', icon: Sparkles, tutorialUrl: dashboardTutorials.sliders },
   { id: 'categories', label: 'فئات الرئيسية', icon: LayoutGrid, tutorialUrl: dashboardTutorials.categories },
   { id: 'payments', label: 'مراجعة الدفع', icon: CreditCard, tutorialUrl: dashboardTutorials.paymentReview },
   { id: 'orders', label: 'الطلبات', icon: ShoppingBag, tutorialUrl: dashboardTutorials.orders },
@@ -1013,7 +1010,6 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
             className="mx-auto max-w-[100rem]"
           >
           {activeTab === 'dashboard' && <DashboardTab onNavigate={setActiveTab} />}
-          {activeTab === 'hero' && <HeroSlidesTab />}
           {activeTab === 'categories' && <CategoriesTab />}
           {activeTab === 'payments' && <PaymentsTab />}
           {activeTab === 'orders' && <OrdersTab />}
