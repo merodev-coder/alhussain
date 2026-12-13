@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Truck, Check, Loader2 } from 'lucide-react'
 import type { ShippingRate } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -13,6 +13,8 @@ export default function ShippingTab() {
   const [error, setError] = useState('')
   const [savingGov, setSavingGov] = useState<string | null>(null)
   const [successGov, setSuccessGov] = useState<string | null>(null)
+  const saving = useRef(false)
+  const [saveError, setSaveError] = useState<{ governorate: string; message: string } | null>(null)
 
   const fetchRates = async () => {
     try {
@@ -31,15 +33,24 @@ export default function ShippingTab() {
   }, [])
 
   const handleUpdate = async (gov: string, patch: { cost?: number; estimatedDays?: number; active?: boolean }) => {
+    if (saving.current) return
+    if ((patch.cost !== undefined && (!Number.isFinite(patch.cost) || patch.cost < 0))
+      || (patch.estimatedDays !== undefined && (!Number.isInteger(patch.estimatedDays) || patch.estimatedDays < 1))) {
+      setSaveError({ governorate: gov, message: 'أدخل تكلفة غير سالبة ومدة توصيل لا تقل عن يوم واحد.' })
+      return
+    }
+    saving.current = true
     setSavingGov(gov)
+    setSaveError(null)
+    setSuccessGov(null)
     try {
-      const updated = await api.update_shipping_rate(gov, patch)
-      setRates(prev => prev.map(r => (r.governorate === gov ? { ...r, ...updated } : r)))
+      await api.update_shipping_rate(gov, patch)
+      setRates(prev => prev.map(r => (r.governorate === gov ? { ...r, ...patch } : r)))
       setSuccessGov(gov)
-      setTimeout(() => setSuccessGov(null), 2000)
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'فشل التحديث')
+      setSaveError({ governorate: gov, message: err instanceof Error ? err.message : 'فشل التحديث' })
     } finally {
+      saving.current = false
       setSavingGov(null)
     }
   }
@@ -88,9 +99,11 @@ export default function ShippingTab() {
                   <input
                     type="number"
                     min="0"
+                    disabled={savingGov === rate.governorate}
                     value={rate.cost}
                     onChange={e => {
                       const val = parseFloat(e.target.value) || 0
+                      setSuccessGov(null)
                       setRates(prev => prev.map(r => (r.governorate === rate.governorate ? { ...r, cost: val } : r)))
                     }}
                     className="w-28 px-3 py-1.5 border border-hairline rounded-xl font-sans font-bold text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
@@ -100,9 +113,11 @@ export default function ShippingTab() {
                   <input
                     type="number"
                     min="1"
+                    disabled={savingGov === rate.governorate}
                     value={rate.estimatedDays}
                     onChange={e => {
                       const val = parseInt(e.target.value, 10) || 1
+                      setSuccessGov(null)
                       setRates(prev => prev.map(r => (r.governorate === rate.governorate ? { ...r, estimatedDays: val } : r)))
                     }}
                     className="w-24 px-3 py-1.5 border border-hairline rounded-xl font-body text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
@@ -113,11 +128,8 @@ export default function ShippingTab() {
                     <input
                       type="checkbox"
                       checked={rate.active}
-                      onChange={e => {
-                        const active = e.target.checked
-                        setRates(prev => prev.map(r => (r.governorate === rate.governorate ? { ...r, active } : r)))
-                        handleUpdate(rate.governorate, { active })
-                      }}
+                      disabled={savingGov !== null}
+                      onChange={e => handleUpdate(rate.governorate, { active: e.target.checked })}
                       className="sr-only peer"
                     />
                     <div className="w-11 h-6 bg-surface-2 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-primary" />
@@ -135,7 +147,7 @@ export default function ShippingTab() {
                         active: rate.active,
                       })
                     }
-                    disabled={savingGov === rate.governorate}
+                    disabled={savingGov !== null}
                     className={cn(
                       'px-3 py-1.5 rounded-xl font-sans font-bold text-xs transition-colors flex items-center gap-1.5 ms-auto',
                       successGov === rate.governorate
@@ -154,6 +166,9 @@ export default function ShippingTab() {
                       'حفظ'
                     )}
                   </button>
+                  {saveError?.governorate === rate.governorate && (
+                    <p role="alert" className="mt-2 text-xs text-red-700">{saveError.message}</p>
+                  )}
                 </td>
               </tr>
             ))}

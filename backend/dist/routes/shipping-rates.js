@@ -25,16 +25,23 @@ router.get('/api/shipping-rates', async (_req, res) => {
 router.patch('/api/shipping-rates/:governorate', requireAdmin, async (req, res) => {
     try {
         const data = shippingRatePatchSchema.parse(req.body);
-        const governorate = decodeURIComponent(req.params.governorate);
-        const all = await DatabaseRouter.readAcrossAllDatabases(async (connection) => getShippingRateModel(connection).find({ governorate }).lean(), 'shippingRate');
+        const { governorate } = req.params;
+        const all = await DatabaseRouter.readAcrossAllDatabases(async (connection) => {
+            const model = getShippingRateModel(connection);
+            const rate = await model.findOne({ governorate }).select('_id').lean();
+            return rate ? [{ model, id: rate._id }] : [];
+        }, 'shippingRate');
         const existing = all[0];
         if (!existing) {
             res.status(404).json({ error: 'المحافظة غير موجودة' });
             return;
         }
-        const dbIndex = existing.dbIndex ?? 0;
-        const updated = await DatabaseRouter.updateOnDatabase(dbIndex, async (connection) => getShippingRateModel(connection).findOneAndUpdate({ governorate }, data, { new: true }), 'shippingRate');
-        res.json(updated?.toJSON());
+        const updated = await existing.model.findByIdAndUpdate(existing.id, data, { new: true });
+        if (!updated) {
+            res.status(404).json({ error: 'المحافظة غير موجودة' });
+            return;
+        }
+        res.json(updated.toJSON());
     }
     catch (error) {
         logError('Update shipping rate', error);
