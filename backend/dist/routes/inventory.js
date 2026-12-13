@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { getProductModel } from '../models/Product.js';
 import { getAddonModel } from '../models/Addon.js';
 import { getInventoryLogModel } from '../models/InventoryLog.js';
 import { inventoryAdjustSchema } from '../lib/validators.js';
@@ -9,25 +8,13 @@ import { logError } from '../lib/logger.js';
 import { DatabaseRouter } from '../lib/db-router.js';
 import { withIds } from '../lib/json.js';
 import { suggestStockStatus } from '../lib/stock.js';
-import { findAddonById, findProductById } from '../lib/catalog.js';
+import { findAddonById } from '../lib/catalog.js';
 const router = Router();
 router.get('/api/inventory', requireAdmin, async (req, res) => {
     try {
         const { category, lowStock } = req.query;
-        const [products, addons] = await Promise.all([
-            DatabaseRouter.readAcrossAllDatabases(async (connection) => getProductModel(connection).find().lean(), 'products'),
-            DatabaseRouter.readAcrossAllDatabases(async (connection) => getAddonModel(connection).find().lean(), 'addons')
-        ]);
+        const addons = await DatabaseRouter.readAcrossAllDatabases(async (connection) => getAddonModel(connection).find().lean(), 'addons');
         let rows = [
-            ...withIds(products).map(p => ({
-                id: p.id,
-                name: p.name,
-                category: 'laptop',
-                subcategory: 'لابتوب',
-                stockStatus: p.stockStatus,
-                quantity: p.quantity ?? 0,
-                dbIndex: p.dbIndex ?? 0,
-            })),
             ...withIds(addons).map(a => ({
                 id: a.id,
                 name: a.name,
@@ -63,14 +50,8 @@ router.get('/api/inventory/logs', requireAdmin, async (_req, res) => {
 });
 router.get('/api/inventory/export.csv', requireAdmin, async (_req, res) => {
     try {
-        const [products, addons] = await Promise.all([
-            DatabaseRouter.readAcrossAllDatabases(async (connection) => getProductModel(connection).find().lean(), 'products'),
-            DatabaseRouter.readAcrossAllDatabases(async (connection) => getAddonModel(connection).find().lean(), 'addons')
-        ]);
+        const addons = await DatabaseRouter.readAcrossAllDatabases(async (connection) => getAddonModel(connection).find().lean(), 'addons');
         const lines = ['name,category,quantity,stockStatus'];
-        for (const p of withIds(products)) {
-            lines.push(`"${p.name.replace(/"/g, '""')}",laptop,${p.quantity ?? 0},${p.stockStatus}`);
-        }
         for (const a of withIds(addons)) {
             lines.push(`"${a.name.replace(/"/g, '""')}",addon,${a.quantity ?? 0},${a.stockStatus}`);
         }
@@ -92,27 +73,21 @@ router.patch('/api/inventory', requireAdmin, async (req, res) => {
             res.status(401).json({ error: 'جلسة المسؤول غير صالحة' });
             return;
         }
-        const lookup = data.itemType === 'laptop'
-            ? await findProductById(data.itemId)
-            : await findAddonById(data.itemId);
+        if (data.itemType !== 'addon') {
+            res.status(400).json({ error: 'تم إيقاف تتبع مخزون اللابتوبات' });
+            return;
+        }
+        const lookup = await findAddonById(data.itemId);
         if (!lookup) {
             res.status(404).json({ error: 'العنصر غير موجود' });
             return;
         }
         const oldQty = lookup.quantity ?? 0;
         const stockStatus = data.stockStatus ?? suggestStockStatus(data.quantity);
-        if (data.itemType === 'laptop') {
-            await DatabaseRouter.updateOnDatabase(lookup.dbIndex, async (connection) => getProductModel(connection).findByIdAndUpdate(data.itemId, {
-                quantity: data.quantity,
-                stockStatus,
-            }), 'product');
-        }
-        else if (data.itemType === 'addon') {
-            await DatabaseRouter.updateOnDatabase(lookup.dbIndex, async (connection) => getAddonModel(connection).findByIdAndUpdate(data.itemId, {
-                quantity: data.quantity,
-                stockStatus,
-            }), 'addon');
-        }
+        await DatabaseRouter.updateOnDatabase(lookup.dbIndex, async (connection) => getAddonModel(connection).findByIdAndUpdate(data.itemId, {
+            quantity: data.quantity,
+            stockStatus,
+        }), 'addon');
         await DatabaseRouter.createWithFailover(async (connection, dbIndex) => {
             const log = new (getInventoryLogModel(connection))({
                 itemType: data.itemType,

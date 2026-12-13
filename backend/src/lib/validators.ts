@@ -12,8 +12,6 @@ export const productInputSchema = z.object({
   storage: z.string().default(''),
   screen: z.string().trim().optional(),
   photos: z.array(z.string().url()).default([]),
-  stockStatus: stockStatusSchema.default('in_stock'),
-  quantity: z.coerce.number().min(0).optional(),
   discountBadge: z.string().optional().or(z.literal('')),
   badge: z.string().nullable().optional(),
   homeSection: z

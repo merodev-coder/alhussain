@@ -9,12 +9,6 @@ const ProductSchema = new Schema({
     storage: { type: String, default: '' },
     screen: { type: String, default: '' },
     photos: { type: [String], default: [] },
-    stockStatus: {
-        type: String,
-        enum: ['in_stock', 'limited', 'out_of_stock'],
-        default: 'in_stock',
-    },
-    quantity: { type: Number, default: 0, min: 0 },
     discountBadge: { type: String },
     badge: { type: String, default: null },
     homeSection: {

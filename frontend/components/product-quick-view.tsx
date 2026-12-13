@@ -29,9 +29,6 @@ export default function QuickViewModal({ product, open, onOpenChange }: Props) {
 
   const isLaptop = isLaptopProduct(product)
   const photos = product.photos?.length ? product.photos : ['/alhussein-mark.png']
-  const stockStatus = isLaptop ? product.stockStatus : undefined
-  const isOutOfStock = stockStatus === 'out_of_stock'
-  const isLimited = stockStatus === 'limited'
   const href = isLaptop
     ? `/laptops/${product.id}`
     : `/category/${(product as Accessory).homeSection || ''}`
@@ -47,7 +44,6 @@ export default function QuickViewModal({ product, open, onOpenChange }: Props) {
     : []
 
   const handleAddToCart = () => {
-    if (isOutOfStock) return
     if (isLaptop) {
       addItem(product)
     } else {
@@ -83,17 +79,6 @@ export default function QuickViewModal({ product, open, onOpenChange }: Props) {
                 sizes="(max-width: 640px) 90vw, 40vw"
                 className="object-contain p-4"
               />
-              {isOutOfStock && (
-                <span className="absolute bottom-3 right-3 rounded-full bg-inverse-canvas/85 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
-                  غير متوفر حالياً
-                </span>
-              )}
-              {isLimited && !isOutOfStock && (
-                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">
-                  <Zap className="h-3 w-3" />
-                  كمية محدودة
-                </span>
-              )}
             </div>
 
             {photos.length > 1 && (
@@ -154,7 +139,6 @@ export default function QuickViewModal({ product, open, onOpenChange }: Props) {
               <div className="flex gap-2">
                 <button
                   onClick={handleAddToCart}
-                  disabled={isOutOfStock}
                   className="flex flex-1 items-center justify-center gap-2 rounded-full bg-brand-primary px-4 py-3 font-sans text-sm font-bold text-white transition-transform active:scale-95 hover:bg-brand-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <ShoppingCart className="h-4 w-4" />

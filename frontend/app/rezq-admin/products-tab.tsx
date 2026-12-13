@@ -2,7 +2,7 @@
 
 import AdminDialog from './admin-dialog'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import useSWR from 'swr'
 import {
@@ -18,6 +18,7 @@ import {
   AlertCircle,
   Eye,
   EyeOff,
+  Search,
 } from 'lucide-react'
 import { fetcher } from '@/lib/fetcher'
 import { useUploadThing } from '@/lib/uploadthing'
@@ -38,7 +39,6 @@ type ProductForm = {
   storage: string
   screen: string
   photos: string[]
-  stockStatus: Product['stockStatus']
   discountBadge: string
   badge: string
   homeSection: 'best_sellers' | 'special_offers' | 'laptops' | 'bags' | 'mice' | 'ram' | 'storage' | 'batteries' | 'chargers' | 'monitors' | ''
@@ -55,7 +55,6 @@ const EMPTY_FORM: ProductForm = {
   storage: '',
   screen: '',
   photos: [],
-  stockStatus: 'in_stock',
   discountBadge: '',
   badge: '',
   homeSection: '',
@@ -69,11 +68,6 @@ const SPEC_LABELS: Record<SpecType, string> = {
   storage: 'التخزين (Storage)',
 }
 
-const STOCK_LABELS: Record<Product['stockStatus'], string> = {
-  in_stock: 'متوفر',
-  limited: 'كمية محدودة',
-  out_of_stock: 'غير متوفر',
-}
 
 // ── Spec select with inline "add new value" ───────────────────────────────────
 function SpecSelect({
@@ -195,7 +189,6 @@ function ProductFormModal({
           storage: initial.storage,
           screen: initial.screen || initial.specs?.screen || '',
           photos: initial.photos ?? [],
-          stockStatus: initial.stockStatus,
           discountBadge: initial.discountBadge ?? '',
           badge: initial.badge ?? '',
           homeSection: (initial.homeSection as any) || '',
@@ -247,7 +240,6 @@ function ProductFormModal({
         storage: form.storage,
         screen: form.screen,
         photos: form.photos,
-        stockStatus: form.stockStatus,
         discountBadge: form.discountBadge.trim() || undefined,
         badge: form.badge.trim() || null,
         homeSection: form.homeSection || null,
@@ -411,21 +403,6 @@ function ProductFormModal({
                 placeholder="مثال: خصم 10% أو جديد"
               />
             </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="product-stockStatus" className="font-body text-sm text-ink">الحالة</label>
-            <select id="product-stockStatus"
-              value={form.stockStatus}
-              onChange={e => set('stockStatus', e.target.value as Product['stockStatus'])}
-              className="w-full rounded-xl border border-hairline px-3 py-2.5 font-body text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
-            >
-              {(Object.keys(STOCK_LABELS) as Product['stockStatus'][]).map(s => (
-                <option key={s} value={s}>
-                  {STOCK_LABELS[s]}
-                </option>
-              ))}
-            </select>
           </div>
 
           <div className="flex items-center gap-3">
@@ -637,8 +614,6 @@ function BulkImportModal({
       "gpu": "AMD 7620 - Up to 8GB",
       "ram": "8GB",
       "storage": "500GB HDD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -650,8 +625,6 @@ function BulkImportModal({
       "gpu": "AMD 7620 - Up to 8GB",
       "ram": "8GB",
       "storage": "500GB HDD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -663,8 +636,6 @@ function BulkImportModal({
       "gpu": "AMD HD 8470M - 1GB إلى 8GB",
       "ram": "8GB",
       "storage": "500GB HDD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -676,8 +647,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -689,8 +658,6 @@ function BulkImportModal({
       "gpu": "N.VIDIA K1000 - 2GB إلى 20GB",
       "ram": "8GB",
       "storage": "500GB HDD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -702,8 +669,6 @@ function BulkImportModal({
       "gpu": "AMD HD 8470M - 2GB إلى 8GB",
       "ram": "8GB",
       "storage": "500GB HDD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -715,8 +680,6 @@ function BulkImportModal({
       "gpu": "AMD HD R6 - 1GB إلى 8GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -728,8 +691,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -741,8 +702,6 @@ function BulkImportModal({
       "gpu": "N.VIDIA K1000 - 2GB إلى 20GB",
       "ram": "8GB",
       "storage": "500GB HDD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -754,8 +713,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -767,8 +724,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -780,8 +735,6 @@ function BulkImportModal({
       "gpu": "AMD HD R7 - 2GB إلى 12GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -793,8 +746,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -806,8 +757,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -819,8 +768,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -832,8 +779,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -845,8 +790,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -858,8 +801,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -871,8 +812,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -884,8 +823,6 @@ function BulkImportModal({
       "gpu": "AMD HD R7 - 2GB إلى 12GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -897,8 +834,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -910,8 +845,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -923,8 +856,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -936,8 +867,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -949,8 +878,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "512GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -962,8 +889,6 @@ function BulkImportModal({
       "gpu": "AMD W5130 - 2GB إلى 12GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -975,8 +900,6 @@ function BulkImportModal({
       "gpu": "Intel UHD - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -988,8 +911,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1001,8 +922,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "8GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1014,8 +933,6 @@ function BulkImportModal({
       "gpu": "Intel HD 620 - 1GB إلى 2GB",
       "ram": "16GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1027,8 +944,6 @@ function BulkImportModal({
       "gpu": "N.VIDIA M1000 - 2GB إلى 20GB",
       "ram": "16GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1040,8 +955,6 @@ function BulkImportModal({
       "gpu": "N.VIDIA M1000 - 2GB إلى 20GB",
       "ram": "16GB",
       "storage": "512GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1053,8 +966,6 @@ function BulkImportModal({
       "gpu": "N.VIDIA M1200 - 4GB إلى 20GB",
       "ram": "16GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1066,8 +977,6 @@ function BulkImportModal({
       "gpu": "AMD Vega 8 - 2GB إلى 8GB",
       "ram": "16GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1079,8 +988,6 @@ function BulkImportModal({
       "gpu": "N.VIDIA M2000 - 4GB إلى 20GB",
       "ram": "16GB",
       "storage": "512GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1092,8 +999,6 @@ function BulkImportModal({
       "gpu": "N.VIDIA MX130 - 4GB إلى 20GB",
       "ram": "16GB",
       "storage": "256GB SSD + 500GB HDD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1105,8 +1010,6 @@ function BulkImportModal({
       "gpu": "AMD WX 3100 - 4GB إلى 12GB",
       "ram": "16GB",
       "storage": "256GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1118,8 +1021,6 @@ function BulkImportModal({
       "gpu": "N.VIDIA P2000 - 4GB إلى 20GB",
       "ram": "16GB",
       "storage": "512GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     },
@@ -1131,8 +1032,6 @@ function BulkImportModal({
       "gpu": "N.VIDIA P2000 - 4GB إلى 20GB",
       "ram": "16GB",
       "storage": "512GB SSD",
-      "stockStatus": "in_stock",
-      "quantity": 1,
       "visible": true,
       "photos": []
     }
@@ -1225,8 +1124,6 @@ function BulkImportModal({
     &quot;gpu&quot;: &quot;Intel HD&quot;,
     &quot;ram&quot;: &quot;8GB&quot;,
     &quot;storage&quot;: &quot;256GB SSD&quot;,
-    &quot;stockStatus&quot;: &quot;in_stock&quot;,
-    &quot;quantity&quot;: 1,
     &quot;visible&quot;: true
   }
 ]"
@@ -1310,8 +1207,21 @@ function BulkImportModal({
 // ── Products Tab ────────────────────────────────────────────────────────────────
 export default function ProductsTab() {
   const [page, setPage] = useState(1)
+  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    const value = query.trim()
+    if (value === search) return
+    const timeout = window.setTimeout(() => {
+      setSearch(value)
+      setPage(1)
+    }, 300)
+    return () => window.clearTimeout(timeout)
+  }, [query, search])
+
   const { data, isLoading, error, mutate } = useSWR<{ items: Product[]; total: number; page: number; pages: number }>(
-    `/api/products?page=${page}&limit=24`,
+    `/api/products?${new URLSearchParams({ page: String(page), limit: '24', search })}`,
     fetcher
   )
   const { data: specData, mutate: mutateSpecs } = useSWR<{ id: string; type: string; value: string }[]>(
@@ -1425,6 +1335,18 @@ export default function ProductsTab() {
         </div>
       </div>
 
+      <div className="relative mb-5 max-w-md">
+        <Search aria-hidden="true" className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
+        <input
+          type="search"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          aria-label="البحث في المنتجات"
+          placeholder="ابحث بالاسم أو الموديل أو المواصفات"
+          className="min-h-11 w-full rounded-xl border border-hairline bg-canvas pe-3 ps-10 text-sm text-ink focus-visible:outline-2 focus-visible:outline-brand-primary"
+        />
+      </div>
+
       {banner && (
         <div
           className={cn(
@@ -1463,7 +1385,9 @@ export default function ProductsTab() {
           </div>
         ) : products.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="font-body text-ink-muted text-sm">لا توجد منتجات بعد. أضف أول منتج.</p>
+            <p className="font-body text-ink-muted text-sm">
+              {search ? 'لا توجد منتجات مطابقة للبحث.' : 'لا توجد منتجات بعد. أضف أول منتج.'}
+            </p>
           </div>
         ) : (
           <>
@@ -1496,14 +1420,10 @@ export default function ProductsTab() {
                   <span
                     className={cn(
                       'text-xs font-body px-2.5 py-1 rounded-full font-medium w-fit',
-                      p.stockStatus === 'in_stock'
-                        ? 'bg-green-100 text-green-700'
-                        : p.stockStatus === 'limited'
-                        ? 'bg-amber-100 text-amber-700'
-                        : 'bg-red-100 text-red-600'
+                      p.visible !== false ? 'bg-green-100 text-green-700' : 'bg-surface-2 text-ink-muted'
                     )}
                   >
-                    {STOCK_LABELS[p.stockStatus]}
+                    {p.visible !== false ? 'ظاهر' : 'مخفي'}
                   </span>
                   <div className="flex items-center gap-2">
                     <button

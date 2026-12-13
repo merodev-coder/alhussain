@@ -24,8 +24,6 @@ export type Product = {
   storage: string
   screen?: string
   photos: string[]
-  stockStatus: StockStatus
-  quantity?: number
   discountBadge?: string
   badge?: string | null
   visible: boolean

@@ -33,7 +33,6 @@ export default function InventoryTab() {
   const [items, setItems] = useState<InventoryItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [lowStockFilter, setLowStockFilter] = useState<boolean>(false)
 
   // Adjust dialog state
@@ -51,8 +50,8 @@ export default function InventoryTab() {
   const fetchInventory = async () => {
     try {
       setLoading(true)
-      const data = await api.get_inventory(categoryFilter, lowStockFilter)
-      setItems(data || [])
+      const data = await api.get_inventory('addon', lowStockFilter)
+      setItems((data || []).filter((item: InventoryItem) => item.category === 'addon'))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'فشل تحميل بيانات الجرد')
     } finally {
@@ -62,7 +61,7 @@ export default function InventoryTab() {
 
   useEffect(() => {
     fetchInventory()
-  }, [categoryFilter, lowStockFilter])
+  }, [lowStockFilter])
 
   const handleOpenAdjust = (item: InventoryItem) => {
     setSelectedItem(item)
@@ -156,15 +155,6 @@ export default function InventoryTab() {
           <Filter className="w-4 h-4 text-ink-muted" />
           <span className="font-body text-xs font-semibold text-ink-muted">تصفية حسب:</span>
         </div>
-        <select
-          value={categoryFilter}
-          onChange={e => setCategoryFilter(e.target.value)}
-          className="px-3 py-1.5 border border-hairline rounded-xl font-body text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-[#0EA8A3]/30"
-        >
-          <option value="all">جميع الفئات</option>
-          <option value="laptop">اللابتوبات</option>
-          <option value="addon">الإضافات</option>
-        </select>
 
         <label className="flex items-center gap-2 text-xs font-body text-ink cursor-pointer ms-auto">
           <input

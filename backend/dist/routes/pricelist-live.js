@@ -42,7 +42,6 @@ router.get('/api/pricelist-live', async (_req, res) => {
             storage: p.specs?.storage || p.storage || '',
             gpu: p.specs?.gpu || p.gpu || '',
             screen: p.screen || p.specs?.screen || '',
-            stockStatus: p.stockStatus,
         }))
             .sort((a, b) => (a.price || 0) - (b.price || 0));
         // Fingerprint of everything that appears in the PDF. The admin dashboard

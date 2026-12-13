@@ -851,9 +851,9 @@ function DashboardTab({ onNavigate }: { onNavigate: (tab: 'orders' | 'products' 
       {/* Products overview */}
       <div className="mt-6 bg-canvas border border-hairline rounded-xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
-          <h3 className="font-sans font-bold text-ink">المنتجات المتوفرة</h3>
+          <h3 className="font-sans font-bold text-ink">المنتجات</h3>
           <span className="font-body text-xs text-ink-muted">
-            {products.filter((p: any) => p.stockStatus === 'in_stock').length} متوفر
+            {products.filter((p: any) => p.visible !== false).length} ظاهر
           </span>
         </div>
         {productsLoading ? (
@@ -866,7 +866,7 @@ function DashboardTab({ onNavigate }: { onNavigate: (tab: 'orders' | 'products' 
               <div key={p.id} className="flex items-center gap-3 bg-surface-1 rounded-[16px] p-3">
                 <div className="w-12 h-12 rounded-xl overflow-hidden bg-canvas shrink-0">
                   <Image
-                    src={p.photos[0]}
+                    src={p.photos?.[0] || "/alhussein-mark.png"}
                     alt={p.name}
                     width={48}
                     height={48}
@@ -882,14 +882,10 @@ function DashboardTab({ onNavigate }: { onNavigate: (tab: 'orders' | 'products' 
                 <span
                   className={cn(
                     'text-xs font-body px-2 py-0.5 rounded-full shrink-0',
-                    p.stockStatus === 'in_stock'
-                      ? 'bg-green-100 text-green-700'
-                      : p.stockStatus === 'limited'
-                      ? 'bg-amber-100 text-amber-700'
-                      : 'bg-red-100 text-red-600'
+                    p.visible !== false ? 'bg-green-100 text-green-700' : 'bg-surface-2 text-ink-muted'
                   )}
                 >
-                  {p.stockStatus === 'in_stock' ? 'متوفر' : p.stockStatus === 'limited' ? 'محدود' : 'نفد'}
+                  {p.visible !== false ? 'ظاهر' : 'مخفي'}
                 </span>
               </div>
             ))}

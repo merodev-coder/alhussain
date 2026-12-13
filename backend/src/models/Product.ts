@@ -14,8 +14,6 @@ export interface ProductDoc {
   storage: string
   screen?: string
   photos: string[]
-  stockStatus: StockStatus
-  quantity: number
   discountBadge?: string
   badge?: string | null
   homeSection?:
@@ -54,12 +52,6 @@ const ProductSchema = new Schema<ProductDoc>(
     storage: { type: String, default: '' },
     screen: { type: String, default: '' },
     photos: { type: [String], default: [] },
-    stockStatus: {
-      type: String,
-      enum: ['in_stock', 'limited', 'out_of_stock'],
-      default: 'in_stock',
-    },
-    quantity: { type: Number, default: 0, min: 0 },
     discountBadge: { type: String },
     badge: { type: String, default: null },
     homeSection: {

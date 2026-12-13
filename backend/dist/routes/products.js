@@ -7,7 +7,6 @@ import { requireAdmin } from '../middleware/auth.js';
 import { logError, logInfo } from '../lib/logger.js';
 import { DatabaseRouter } from '../lib/db-router.js';
 import { withId, withIds } from '../lib/json.js';
-import { suggestStockStatus } from '../lib/stock.js';
 import { buildSearchFilter } from '../lib/search.js';
 const router = Router();
 /** Keeps the top-level `screen` and `specs.screen` fields in sync (price lists read specs.screen). */
@@ -36,7 +35,7 @@ router.get('/api/products', async (req, res) => {
                 if (filter)
                     Object.assign(query, filter);
             }
-            return ProductModel.find(query).sort({ createdAt: -1 }).lean();
+            return ProductModel.find(query).select('-quantity -stockStatus').sort({ createdAt: -1 }).lean();
         }, 'products');
         const productsWithId = withIds(allProducts);
         const total = productsWithId.length;
@@ -62,7 +61,7 @@ router.get('/api/products/:id', async (req, res) => {
             res.status(400).json({ error: 'معرف المنتج غير صالح' });
             return;
         }
-        const result = await DatabaseRouter.findByIdAcrossDatabases(id, async (connection, productId) => getProductModel(connection).findById(productId).lean(), 'product');
+        const result = await DatabaseRouter.findByIdAcrossDatabases(id, async (connection, productId) => getProductModel(connection).findById(productId).select('-quantity -stockStatus').lean(), 'product');
         if (!result) {
             res.status(404).json({ error: 'المنتج غير موجود' });
             return;
@@ -77,13 +76,10 @@ router.get('/api/products/:id', async (req, res) => {
 router.post('/api/products', requireAdmin, async (req, res) => {
     try {
         const data = withSyncedScreen(productInputSchema.parse(req.body));
-        const quantity = data.quantity ?? 0;
         const { result } = await DatabaseRouter.createWithFailover(async (connection, dbIndex) => {
             const ProductModel = getProductModel(connection);
             const product = new ProductModel({
                 ...data,
-                quantity,
-                stockStatus: data.stockStatus ?? suggestStockStatus(quantity),
                 dbIndex,
             });
             await product.save();
@@ -142,14 +138,11 @@ router.post('/api/products/bulk', requireAdmin, async (req, res) => {
                     }
                 }
                 // Create the product
-                const quantity = item.quantity ?? 1;
                 await DatabaseRouter.createWithFailover(async (connection, dbIndex) => {
                     const ProductModel = getProductModel(connection);
                     const product = new ProductModel({
                         ...item,
                         photos: item.photos ?? [],
-                        quantity,
-                        stockStatus: item.stockStatus ?? suggestStockStatus(quantity),
                         dbIndex,
                     });
                     await product.save();
@@ -180,17 +173,14 @@ router.post('/api/products/bulk', requireAdmin, async (req, res) => {
 });
 router.patch('/api/products/:id', requireAdmin, async (req, res) => {
     try {
-        const data = withSyncedScreen(productInputSchema.partial().parse(req.body));
+        const parsed = productInputSchema.partial().parse(req.body);
+        const data = withSyncedScreen(Object.fromEntries(Object.entries(parsed).filter(([key]) => Object.hasOwn(req.body, key))));
         const found = await DatabaseRouter.findByIdAcrossDatabases(req.params.id, async (connection, id) => getProductModel(connection).findById(id), 'product');
         if (!found) {
             res.status(404).json({ error: 'المنتج غير موجود' });
             return;
         }
-        const patch = { ...data };
-        if (data.quantity !== undefined && data.stockStatus === undefined) {
-            patch.stockStatus = suggestStockStatus(data.quantity);
-        }
-        const product = await DatabaseRouter.updateOnDatabase(found.dbIndex, async (connection) => getProductModel(connection).findByIdAndUpdate(req.params.id, patch, { new: true }), 'product');
+        const product = await DatabaseRouter.updateOnDatabase(found.dbIndex, async (connection) => getProductModel(connection).findByIdAndUpdate(req.params.id, data, { new: true }).select('-quantity -stockStatus'), 'product');
         res.json(product?.toJSON());
     }
     catch (error) {

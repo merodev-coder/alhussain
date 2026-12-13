@@ -19,12 +19,6 @@ import { cn } from '@/lib/utils'
 type SpecType = 'cpu' | 'gpu' | 'ram' | 'storage'
 type SpecGroups = Record<SpecType, { id: string; value: string }[]>
 
-const STOCK_OPTIONS: { value: Product['stockStatus']; label: string }[] = [
-  { value: 'in_stock', label: 'متوفر' },
-  { value: 'limited', label: 'كمية محدودة' },
-  { value: 'out_of_stock', label: 'غير متوفر' },
-]
-
 const PRICE_CEILING = 150000
 const EMPTY_PRODUCTS: Product[] = []
 
@@ -113,7 +107,6 @@ function LaptopsContent() {
   const [gpuFilter, setGpuFilter] = useState<string[]>([])
   const [ramFilter, setRamFilter] = useState<string[]>([])
   const [storageFilter, setStorageFilter] = useState<string[]>([])
-  const [stockFilter, setStockFilter] = useState<string[]>([])
   const [priceMax, setPriceMax] = useState(PRICE_CEILING)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const [sort, setSort] = useState<CatalogSortValue>('default')
@@ -128,7 +121,6 @@ function LaptopsContent() {
     setGpuFilter([])
     setRamFilter([])
     setStorageFilter([])
-    setStockFilter([])
     setPriceMax(PRICE_CEILING)
     setPage(1)
   }
@@ -138,7 +130,6 @@ function LaptopsContent() {
     gpuFilter.length > 0 ||
     ramFilter.length > 0 ||
     storageFilter.length > 0 ||
-    stockFilter.length > 0 ||
     priceMax < PRICE_CEILING
 
   const clearSearch = () => router.push('/laptops')
@@ -150,11 +141,10 @@ function LaptopsContent() {
       if (gpuFilter.length && !gpuFilter.some(g => p.gpu?.toLowerCase().includes(g.toLowerCase()))) return false
       if (ramFilter.length && !ramFilter.some(r => p.ram?.toLowerCase().includes(r.toLowerCase()))) return false
       if (storageFilter.length && !storageFilter.some(s => p.storage?.toLowerCase().includes(s.toLowerCase()))) return false
-      if (stockFilter.length && !stockFilter.includes(p.stockStatus)) return false
       if (p.price > priceMax) return false
       return true
     })
-  }, [products, cpuFilter, gpuFilter, ramFilter, storageFilter, stockFilter, priceMax])
+  }, [products, cpuFilter, gpuFilter, ramFilter, storageFilter, priceMax])
 
   const FiltersContent = (
     <div className="flex flex-col">
@@ -187,16 +177,6 @@ function LaptopsContent() {
           <PillGroup options={storageOptions} selected={storageFilter} onToggle={v => toggle(storageFilter, setStorageFilter, v)} />
         </FilterSection>
       )}
-      <FilterSection title="الحالة">
-        <PillGroup
-          options={STOCK_OPTIONS.map(s => s.label)}
-          selected={STOCK_OPTIONS.filter(s => stockFilter.includes(s.value)).map(s => s.label)}
-          onToggle={label => {
-            const found = STOCK_OPTIONS.find(s => s.label === label)
-            if (found) toggle(stockFilter, setStockFilter, found.value)
-          }}
-        />
-      </FilterSection>
       <FilterSection title="الحد الأقصى للسعر">
         <div className="space-y-2">
           <input

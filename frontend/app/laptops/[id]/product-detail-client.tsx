@@ -15,11 +15,6 @@ import { fetcher } from '@/lib/fetcher'
 import type { Product, Addon, SelectedAddon } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-const stockStyles = {
-  in_stock: { label: 'متوفر', className: 'bg-green-100 text-green-700' },
-  limited: { label: 'كمية محدودة', className: 'bg-amber-100 text-amber-700' },
-  out_of_stock: { label: 'غير متوفر', className: 'bg-red-100 text-red-700' },
-}
 
 type Props = {
   product: Product
@@ -106,7 +101,6 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
     }
   }
 
-  const stock = stockStyles[product.stockStatus]
 
   return (
     <div className="page-frame py-5 sm:py-9">
@@ -150,9 +144,6 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
         <div className="min-w-0 flex flex-col gap-5 store-panel p-4 sm:p-7">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className={cn('text-xs font-body font-medium px-3 py-1 rounded-full', stock.className)}>
-                {stock.label}
-              </span>
               {product.discountBadge && (
                 <span className="bg-brand-accent text-white text-xs font-sans font-bold px-2 py-0.5 rounded-md">
                   {product.discountBadge}
@@ -254,56 +245,49 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
           <p className="font-body text-ink-muted text-sm leading-relaxed">{product.description}</p>
 
           {/* Qty + Add to cart */}
-          {product.stockStatus !== 'out_of_stock' && (
-            <div className="purchase-bar sticky bottom-0 z-20 flex items-center gap-2 border-t border-hairline bg-canvas py-2 pb-[max(.5rem,env(safe-area-inset-bottom))] lg:static lg:gap-3">
-              <div className="flex items-center gap-1 rounded-lg border border-hairline bg-surface-1 px-1">
-                <button
-                  onClick={() => setQty(q => Math.max(1, q - 1))}
-                  className="size-10 rounded-md bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
-                  aria-label="تقليل"
-                >
-                  <Minus className="w-3 h-3" />
-                </button>
-                <span className="font-body font-semibold w-6 text-center">{qty}</span>
-                <button
-                  onClick={() => setQty(q => q + 1)}
-                  className="size-10 rounded-md bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
-                  aria-label="زيادة"
-                >
-                  <Plus className="w-3 h-3" />
-                </button>
-              </div>
-
-              <Button
-                onClick={handleAddToCartClick}
-                size="lg"
-                className={cn(
-                  'min-w-0 flex-1 rounded-lg font-sans font-bold h-12 gap-2 active:scale-[0.97] transition-all',
-                  added
-                    ? 'bg-green-500 hover:bg-green-500 text-white'
-                    : 'bg-brand-primary hover:bg-brand-primary/90 text-white'
-                )}
+          <div className="purchase-bar sticky bottom-0 z-20 flex items-center gap-2 border-t border-hairline bg-canvas py-2 pb-[max(.5rem,env(safe-area-inset-bottom))] lg:static lg:gap-3">
+            <div className="flex items-center gap-1 rounded-lg border border-hairline bg-surface-1 px-1">
+              <button
+                onClick={() => setQty(q => Math.max(1, q - 1))}
+                className="size-10 rounded-md bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
+                aria-label="تقليل"
               >
-                {added ? (
-                  <>
-                    <CheckCircle className="w-5 h-5" />
-                    تمت الإضافة!
-                  </>
-                ) : (
-                  <>
-                    <ShoppingCart className="w-5 h-5" />
-                    أضف إلى السلة
-                  </>
-                )}
-              </Button>
+                <Minus className="w-3 h-3" />
+              </button>
+              <span className="font-body font-semibold w-6 text-center">{qty}</span>
+              <button
+                onClick={() => setQty(q => q + 1)}
+                className="size-10 rounded-md bg-canvas border border-hairline flex items-center justify-center hover:bg-surface-2 transition-colors"
+                aria-label="زيادة"
+              >
+                <Plus className="w-3 h-3" />
+              </button>
             </div>
-          )}
 
-          {product.stockStatus === 'out_of_stock' && (
-            <div className="bg-red-50 border border-red-100 rounded-[20px] p-4 text-center">
-              <p className="font-body text-sm text-red-600">هذا المنتج غير متوفر حالياً. تواصل معنا على واتساب لمعرفة موعد التوفر.</p>
-            </div>
-          )}
+            <Button
+              onClick={handleAddToCartClick}
+              size="lg"
+              className={cn(
+                'min-w-0 flex-1 rounded-lg font-sans font-bold h-12 gap-2 active:scale-[0.97] transition-all',
+                added
+                  ? 'bg-green-500 hover:bg-green-500 text-white'
+                  : 'bg-brand-primary hover:bg-brand-primary/90 text-white'
+              )}
+            >
+              {added ? (
+                <>
+                  <CheckCircle className="w-5 h-5" />
+                  تمت الإضافة!
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="w-5 h-5" />
+                  أضف إلى السلة
+                </>
+              )}
+            </Button>
+          </div>
+
         </div>
       </div>
 
@@ -377,24 +361,22 @@ export default function ProductDetailClient({ product, allProducts }: Props) {
       </section>
 
       {/* Sticky Add-to-Cart bar (mobile) */}
-      {product.stockStatus !== 'out_of_stock' && (
-        <div className="purchase-bar lg:hidden fixed bottom-0 start-0 end-0 z-40 bg-canvas border-t border-hairline px-4 py-3 flex items-center gap-3">
-          <div className="flex-1">
-            <p className="font-sans font-bold text-ink text-sm line-clamp-1">{product.name}</p>
-            <p className="font-sans font-bold text-brand-primary text-sm">{product.price.toLocaleString('ar-EG')} ج.م</p>
-          </div>
-          <Button
-            onClick={handleAddToCartClick}
-            className={cn(
-              'rounded-full font-sans font-bold h-10 gap-2 active:scale-[0.97] transition-all px-6 shrink-0',
-              added ? 'bg-green-500 text-white' : 'bg-brand-primary text-white'
-            )}
-          >
-            {added ? <CheckCircle className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
-            {added ? 'تمت الإضافة' : 'أضف للسلة'}
-          </Button>
+      <div className="purchase-bar lg:hidden fixed bottom-0 start-0 end-0 z-40 bg-canvas border-t border-hairline px-4 py-3 flex items-center gap-3">
+        <div className="flex-1">
+          <p className="font-sans font-bold text-ink text-sm line-clamp-1">{product.name}</p>
+          <p className="font-sans font-bold text-brand-primary text-sm">{product.price.toLocaleString('ar-EG')} ج.م</p>
         </div>
-      )}
+        <Button
+          onClick={handleAddToCartClick}
+          className={cn(
+            'rounded-full font-sans font-bold h-10 gap-2 active:scale-[0.97] transition-all px-6 shrink-0',
+            added ? 'bg-green-500 text-white' : 'bg-brand-primary text-white'
+          )}
+        >
+          {added ? <CheckCircle className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
+          {added ? 'تمت الإضافة' : 'أضف للسلة'}
+        </Button>
+      </div>
     </div>
   )
 }

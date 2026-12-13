@@ -13,19 +13,12 @@ import { cn } from '@/lib/utils'
 
 const QuickViewModal = dynamic(() => import('@/components/product-quick-view'))
 
-const STOCK_LABELS = {
-  in_stock: 'متوفر',
-  limited: 'كمية محدودة',
-  out_of_stock: 'غير متوفر حاليًا',
-}
-
 export default function ProductCard({ product, className }: { product: Product | Accessory; className?: string }) {
   const { addItem, addAccessory } = useCart()
   const [quickViewOpen, setQuickViewOpen] = useState(false)
   const reduceMotion = useReducedMotion()
   const laptop = 'cpu' in product ? product : null
   const href = laptop ? `/laptops/${laptop.id}` : null
-  const stock = laptop?.stockStatus
   const badge = laptop?.badge || laptop?.discountBadge
   const specs = laptop ? [
     { icon: Cpu, text: laptop.specs?.cpu || laptop.cpu },
@@ -62,13 +55,11 @@ export default function ProductCard({ product, className }: { product: Product |
         <div className="product-card-bottom">
           <div>
             <div className="product-price">{product.price.toLocaleString('ar-EG')} <span>ج.م</span></div>
-            {stock && <span className="product-stock" data-stock={stock}>{STOCK_LABELS[stock]}</span>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <motion.button
               type="button"
               className="store-action product-add"
-              disabled={stock === 'out_of_stock'}
               whileTap={reduceMotion ? undefined : { scale: 0.95 }}
               transition={feedbackSpring}
               aria-label={'أضف للسلة: ' + product.name}
