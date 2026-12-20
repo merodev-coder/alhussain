@@ -98,7 +98,7 @@ export default function HeroSection() {
         متجرك المتكامل للأجهزة والإكسسوارات
       </motion.p>
       <motion.h1 id="cinematic-title" className="cinematic-headline" variants={headline}>
-        <span className="cinematic-title">الحسين ستور</span>
+        <span className="cinematic-title">الحسين لابتوب</span>
       </motion.h1>
       <motion.p className="cinematic-description" variants={fade(0.72, 0.52, 15)}>
         لابتوبات  · إكسسوارات · وحلول تقنية متكاملة

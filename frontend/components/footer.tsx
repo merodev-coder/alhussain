@@ -8,6 +8,7 @@ const QUICK_LINKS = [
   { href: '/', label: 'الرئيسية' },
   { href: '/laptops', label: 'اللابتوبات' },
   { href: '/accessories', label: 'الإكسسوارات' },
+  { href: '/upgrades', label: 'رامات وهاردات وSSD' },
   { href: '/pricelist', label: 'قائمة الأسعار' },
   { href: '/about', label: 'من نحن' },
 ]
