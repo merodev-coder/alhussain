@@ -18,7 +18,6 @@ import type { Product } from '@/lib/types'
 const links = [
   { href: '/', label: 'الرئيسية' },
   { href: '/laptops', label: 'اللابتوبات' },
-  { href: '/accessories', label: 'الإكسسوارات' },
   { href: '/upgrades', label: 'رامات وهاردات' },
   { href: '/price-list', label: 'قائمة الأسعار' },
   { href: '/about', label: 'عن المتجر والضمان' },
