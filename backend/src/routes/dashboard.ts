@@ -18,7 +18,12 @@ router.get('/api/dashboard-stats', requireAdmin, async (_req: Request, res: Resp
     )
 
     const totalOrders = allOrders.length
-    const totalRevenue = allOrders.reduce((sum, order) => sum + (order.total || 0), 0)
+    // Revenue is counted only after an order has been confirmed. Pending and
+    // declined requests are not realized store revenue.
+    const totalRevenue = allOrders.reduce(
+      (sum, order) => sum + (order.status === 'confirmed' ? order.total || 0 : 0),
+      0
+    )
 
     const ordersByStatus = {
       pending: allOrders.filter(o => o.status === 'pending').length,

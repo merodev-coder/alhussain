@@ -7,8 +7,6 @@ import {
   ArrowLeft,
   Laptop,
   Briefcase,
-  MemoryStick,
-  HardDrive,
   BatteryCharging,
   Plug,
   Monitor,
@@ -23,8 +21,6 @@ import { StaggerGroup, StaggerItem } from '@/components/home/stagger'
 const ICON_BY_SLUG: Record<string, LucideIcon> = {
   laptops: Laptop,
   bags: Briefcase,
-  ram: MemoryStick,
-  storage: HardDrive,
   batteries: BatteryCharging,
   chargers: Plug,
   monitors: Monitor,
@@ -52,7 +48,7 @@ export default function CategoryRow({ counts, photos }: {
     return () => { active = false }
   }, [])
 
-  const categories = records ? [...records].sort((a, b) => a.order - b.order) : null
+  const categories = records ? [...records].filter(category => category.slug !== 'ram' && category.slug !== 'storage').sort((a, b) => a.order - b.order) : null
 
   return (
     <section className="store-section category-section" aria-labelledby="category-title">
