@@ -18,7 +18,7 @@ export default function ProductCard({ product, className }: { product: Product |
   const [quickViewOpen, setQuickViewOpen] = useState(false)
   const reduceMotion = useReducedMotion()
   const laptop = 'cpu' in product ? product : null
-  const href = laptop ? `/laptops/${laptop.id}` : null
+  const href = laptop ? `/laptops/${laptop.id}` : `/products/${encodeURIComponent(product.id)}`
   const badge = laptop?.badge || laptop?.discountBadge
   const specs = laptop ? [
     { icon: Cpu, text: laptop.specs?.cpu || laptop.cpu },
@@ -34,8 +34,7 @@ export default function ProductCard({ product, className }: { product: Product |
   return (
     <article className={cn('catalog-card premium-product group relative flex h-full min-w-0 flex-col', className)}>
       <div className="product-media">
-        {href ? <Link href={href} tabIndex={-1} aria-hidden="true" className="product-photo">{photo}</Link>
-          : <button type="button" aria-label={'عرض تفاصيل ' + product.name} tabIndex={-1} onClick={() => setQuickViewOpen(true)} className="product-photo">{photo}</button>}
+        <Link href={href} tabIndex={-1} aria-hidden="true" className="product-photo">{photo}</Link>
         {badge && <span className="product-badge">{badge}</span>}
         <button type="button" aria-label={'عرض سريع: ' + product.name} className="product-quick" onClick={() => setQuickViewOpen(true)}>
           <Eye size={18} aria-hidden="true" />
@@ -45,7 +44,7 @@ export default function ProductCard({ product, className }: { product: Product |
       <div className="product-card-body">
         {'category' in product && product.category && <span className="product-meta">{product.category}</span>}
         {laptop?.model && laptop.model !== product.name && <span className="product-meta"><bdi>{laptop.model}</bdi></span>}
-        <h3>{href ? <Link href={href}>{title}</Link> : <button type="button" onClick={() => setQuickViewOpen(true)}>{title}</button>}</h3>
+        <h3><Link href={href}>{title}</Link></h3>
         {specs.length > 0 && (
           <ul className="product-specs">
             {specs.map(({ icon: Icon, text }) => <li key={text}><Icon size={13} aria-hidden="true" /><bdi>{text}</bdi></li>)}
@@ -67,7 +66,7 @@ export default function ProductCard({ product, className }: { product: Product |
             >
               <ShoppingCart size={16} aria-hidden="true" /> أضف
             </motion.button>
-            {href && <Link aria-label={'عرض تفاصيل ' + product.name} href={href} className="product-details"><ArrowLeft size={16} aria-hidden="true" /></Link>}
+            <Link aria-label={'عرض تفاصيل ' + product.name} href={href} className="product-details"><ArrowLeft size={16} aria-hidden="true" /></Link>
           </div>
         </div>
       </div>

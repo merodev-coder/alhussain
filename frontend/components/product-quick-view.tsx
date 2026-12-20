@@ -31,7 +31,7 @@ export default function QuickViewModal({ product, open, onOpenChange }: Props) {
   const photos = product.photos?.length ? product.photos : ['/alhussein-mark.png']
   const href = isLaptop
     ? `/laptops/${product.id}`
-    : `/category/${(product as Accessory).homeSection || ''}`
+    : `/products/${encodeURIComponent(product.id)}`
 
   const specs = isLaptop
     ? [
@@ -145,15 +145,10 @@ export default function QuickViewModal({ product, open, onOpenChange }: Props) {
                   أضف للسلة
                 </button>
 
-                {isLaptop && (
-                  <Link
-                    href={href}
-                    className="flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-hairline px-4 py-3 font-sans text-sm font-bold text-ink transition-colors hover:bg-surface-1"
-                  >
-                    التفاصيل
-                    <ArrowUpLeft className="h-4 w-4" />
-                  </Link>
-                )}
+                <Link href={href} onClick={() => onOpenChange(false)} className="flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-hairline px-4 py-3 font-sans text-sm font-bold text-ink transition-colors hover:bg-surface-1">
+                  التفاصيل
+                  <ArrowUpLeft className="h-4 w-4" />
+                </Link>
               </div>
             </div>
           </div>
