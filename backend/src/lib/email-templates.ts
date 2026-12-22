@@ -102,7 +102,7 @@ export function orderConfirmationEmail(order: OrderDoc): { subject: string; html
               </p>
             ` : `
               <p style="color: #4b5563; margin: 8px 0;">
-                <strong>العنوان:</strong> استلام من المتجر - القاهرة، مصر
+                <strong>العنوان:</strong> Elhusein Shop، شارع المسجد الكبير، شبين القناطر، القليوبية، مصر.
               </p>
             `}
           </div>
@@ -208,7 +208,7 @@ export function orderReceiptEmail(order: OrderDoc): { subject: string; html: str
               </p>
             ` : `
               <p style="color: #4b5563; margin: 8px 0;">
-                <strong>العنوان:</strong> استلام من المتجر - القاهرة، مصر
+                <strong>العنوان:</strong> Elhusein Shop، شارع المسجد الكبير، شبين القناطر، القليوبية، مصر.
               </p>
             `}
           </div>

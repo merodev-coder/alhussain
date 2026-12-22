@@ -2,6 +2,7 @@ import BrandLogo from '@/components/brand-logo'
 import { Phone, MapPin, Shield, Truck, Headphones, Award } from 'lucide-react'
 import StoreBreadcrumbs from '@/components/store-breadcrumbs'
 import StoreLayout from '@/components/store-layout'
+import { STORE_LOCATION_LABEL, STORE_LOCATION_URL } from '@/lib/store-location'
 
 export const metadata = {
   title: 'من نحن - الحسين للاب توب',
@@ -107,8 +108,8 @@ export default function AboutPage() {
               {
                 icon: MapPin,
                 label: 'العنوان',
-                value: 'القاهرة، مصر',
-                href: '#',
+                value: STORE_LOCATION_LABEL,
+                href: STORE_LOCATION_URL,
               },
             ].map(contact => (
               <a

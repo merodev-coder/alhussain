@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import BrandLogo from '@/components/brand-logo'
+import { STORE_LOCATION_LABEL, STORE_LOCATION_URL } from '@/lib/store-location'
 import { Phone, MapPin, Mail, ArrowUp, ShieldCheck, ArrowLeft } from 'lucide-react'
 
 const QUICK_LINKS = [
@@ -142,7 +143,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-brand-primary mt-0.5 shrink-0" />
-                <span className="font-body text-sm text-white/75">القاهرة، مصر</span>
+                <a href={STORE_LOCATION_URL} target="_blank" rel="noopener noreferrer" className="font-body text-sm text-white/75 underline-offset-4 hover:text-white hover:underline">{STORE_LOCATION_LABEL}</a>
               </li>
               <li className="flex items-start gap-2">
                 <Mail className="w-4 h-4 text-brand-primary mt-0.5 shrink-0" />

@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { useCart } from '@/lib/cart-context'
 import type { ShippingRate } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { STORE_LOCATION_LABEL, STORE_LOCATION_URL } from '@/lib/store-location'
 import api from '@/lib/api'
 import { clientLogger } from '@/lib/client-logger'
 import { useUploadThing } from '@/lib/uploadthing'
@@ -431,7 +432,7 @@ export default function CheckoutClient() {
                   <MapPin className="w-5 h-5 text-brand-primary mt-0.5 shrink-0" />
                   <div>
                     <h4 className="font-sans font-bold text-ink text-sm">عنوان متجر الحسين للاب توب</h4>
-                    <p className="font-body text-sm text-ink-muted mt-1">القاهرة، مصر — الفرع الرئيسي</p>
+                    <a href={STORE_LOCATION_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-body text-sm text-ink-muted underline-offset-4 hover:text-brand-primary hover:underline">{STORE_LOCATION_LABEL}</a>
                     <p className="font-body text-xs text-ink-muted mt-0.5">أوقات العمل: 10 صباحاً - 10 مساءً يومياً</p>
                   </div>
                 </div>

@@ -1,0 +1,3 @@
+export const STORE_LOCATION_LABEL = 'Elhusein Shop، شارع المسجد الكبير، شبين القناطر، القليوبية، مصر.'
+
+export const STORE_LOCATION_URL = 'https://www.google.com/maps/place/Elhusein+Shop+%D8%B4%D8%B1%D9%83%D8%A9+%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86,+shebin+Elqanater+%D8%B4%D8%A7%D8%B1%D8%B9+%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF+%D8%A7%D9%84%D9%83%D8%A8%D9%8A%D8%B1%E2%80%AD/@30.3114658,31.3153538,17z/data=!4m9!1m2!2m1!1z2KfZhNit2LPZitmGINmE2KfYqNiq2YjYqA!3m5!1s0x14580d324358e5af:0x1272a4bdbef948cd!8m2!3d30.3114658!4d31.3153538!16s%2Fg%2F11h89hj4y4?hl=en-eg&source=lnms&g_ep=Eg1tbF8yMDI2MTIxNV8wIOC7DCoASAJQAg%3D%3D'
